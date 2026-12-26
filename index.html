@@ -909,9 +909,10 @@
     .player-stage {
       width: 100%;
       aspect-ratio: 16 / 9;
+      max-height: 70vh;
       border-radius: var(--radius-md);
       overflow: hidden;
-      background: #120916;
+      background: #0c0610;
       border: 1px solid var(--color-input-border);
       margin-bottom: 16px;
       position: relative;
@@ -923,6 +924,8 @@
       height: 100%;
       border: none;
       display: block;
+      object-fit: contain;
+      background: #0c0610;
     }
 
     .player-audio-wrap {
@@ -1357,7 +1360,7 @@
       <div class="permission-alert hidden" id="player-permission-alert">
         <span id="player-permission-msg"></span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="pill-btn sm" id="player-reload-iframe-btn">🔄 重新載入播放器</button>
+          <button type="button" class="pill-btn sm" id="player-switch-engine-btn">🔀 切換 Drive 播放器</button>
           <a id="player-fallback-open" class="pill-btn sm" href="#" target="_blank" rel="noopener">前往原檔開啟 ↗</a>
         </div>
       </div>
@@ -1750,6 +1753,7 @@
       adminDemoMode: false,
       adminPin: sessionStorage.getItem('dmx_admin_pin') || '',
       activePlayerIndex: -1,
+      activeDriveEngine: 'native', // 'native' | 'embed'
       selectedUploadFile: null
     };
 
@@ -2311,8 +2315,61 @@
     }
 
     /* ============================================================
-       Cinema Theater Lightbox Player
+       Cinema Theater Lightbox Player (雙引擎智慧播放：原生直串 ⇄ Drive 內嵌)
        ============================================================ */
+    function getDriveDirectStreamUrl(fileId) {
+      return `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download&confirm=t`;
+    }
+
+    function renderDrivePlayerStage(item, drvId, engine) {
+      const stage = $('#player-stage');
+      const alertBox = $('#player-permission-alert');
+      const switchBtn = $('#player-switch-engine-btn');
+      const msgEl = $('#player-permission-msg');
+      const directUrl = getDriveDirectStreamUrl(drvId);
+      const previewUrl = `https://drive.google.com/file/d/${encodeURIComponent(drvId)}/preview`;
+
+      state.activeDriveEngine = engine;
+      alertBox.classList.remove('hidden');
+      $('#player-fallback-open').href = item.url || `https://drive.google.com/file/d/${drvId}/view`;
+
+      if (engine === 'native') {
+        switchBtn.textContent = '🔀 切換 Drive 內嵌播放器';
+        msgEl.textContent = '⚡ 原生高速串流直播模式（免第三方 Cookie、原畫質支援拖拉進度；若為特殊格式或校內帳號限制無法播，請點右側切換）。';
+
+        if (item.mediaType === 'audio') {
+          stage.innerHTML = `
+            <div class="player-audio-wrap">
+              <div class="audio-bars"><span></span><span></span><span></span><span></span><span></span></div>
+              <div style="font-size:1.1rem; font-weight:700;">${escapeHtml(item.title)}</div>
+              <audio id="active-native-media" controls autoplay preload="metadata" src="${directUrl}"></audio>
+            </div>
+          `;
+        } else {
+          const posterAttr = item.thumbnailUrl ? `poster="${escapeHtml(item.thumbnailUrl)}"` : '';
+          stage.innerHTML = `
+            <video id="active-native-media" controls autoplay playsinline preload="metadata" ${posterAttr} src="${directUrl}"></video>
+          `;
+        }
+
+        const mediaEl = $('#active-native-media');
+        if (mediaEl) {
+          mediaEl.addEventListener('error', () => {
+            if (state.activeDriveEngine === 'native') {
+              showToast('原生直串受限，已自動切換為 Google Drive 轉碼播放器');
+              renderDrivePlayerStage(item, drvId, 'embed');
+            }
+          }, { once: true });
+        }
+      } else {
+        switchBtn.textContent = '⚡ 切換原生直串播放器';
+        msgEl.textContent = item.shareScope === 'domain'
+          ? '🏫 此影音設為大溪國中校內限定（@dsjh.tyc.edu.tw）。若播放器顯示需要權限，請先登入學校帳號或點右側前往原檔開啟。'
+          : '☁️ Google Drive 內嵌轉碼模式；若受瀏覽器阻擋第三方 Cookie 導致無法播放，建議切換「原生直串」或點右側前往原檔開啟。';
+        stage.innerHTML = `<iframe id="active-drive-iframe" src="${previewUrl}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+      }
+    }
+
     function openPlayerModal(index) {
       const item = state.filteredItems[index];
       if (!item) return;
@@ -2341,19 +2398,9 @@
       if (ytId) {
         stage.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
       } else if (drvId) {
-        const previewUrl = `https://drive.google.com/file/d/${encodeURIComponent(drvId)}/preview`;
-        stage.innerHTML = `<iframe id="active-drive-iframe" src="${previewUrl}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
-        alertBox.classList.remove('hidden');
-        const createdMs = item.createdAt ? Date.parse(item.createdAt) : 0;
-        const isFreshUpload = createdMs && (Date.now() - createdMs < 5 * 60 * 1000);
-        if (item.shareScope === 'domain') {
-          $('#player-permission-msg').textContent = '🏫 此影音設為大溪國中校內限定（@dsjh.tyc.edu.tw）。若播放器顯示需要權限，請先登入學校帳號或點右側前往原檔開啟。';
-        } else if (isFreshUpload) {
-          $('#player-permission-msg').textContent = '⏳ 剛上傳的大檔影片 Google Drive 約需 1～3 分鐘雲端轉檔；若顯示處理中請稍候按「重新載入播放器」，或點右側直接於 Drive 開啟。';
-        } else {
-          $('#player-permission-msg').textContent = '💡 透過學校 Google Drive 串流播放；若遇到剛轉檔中、多帳號衝突或第三方 Cookie 受限，請按「重新載入」或點右側前往原檔觀看。';
-        }
-        $('#player-fallback-open').href = item.url || `https://drive.google.com/file/d/${drvId}/view`;
+        // 公開影片／音訊優先走原生 HTML5 直串（繞過第三方 Cookie 問題）；校內限定則先走 Drive 內嵌
+        const preferredEngine = item.shareScope === 'domain' ? 'embed' : 'native';
+        renderDrivePlayerStage(item, drvId, preferredEngine);
       } else if (item.sourceType === 'url' && item.mediaType === 'audio') {
         stage.innerHTML = `
           <div class="player-audio-wrap">
@@ -2936,13 +2983,14 @@
         const item = state.filteredItems[state.activePlayerIndex];
         if (item) toggleBookmark(item.id);
       });
-      $('#player-reload-iframe-btn').addEventListener('click', () => {
-        const iframe = $('#active-drive-iframe');
-        if (iframe) {
-          const base = iframe.src.split('?')[0];
-          iframe.src = `${base}?t=${Date.now()}`;
-          showToast('🔄 已重新載入 Google Drive 播放器');
-        }
+      $('#player-switch-engine-btn').addEventListener('click', () => {
+        const item = state.filteredItems[state.activePlayerIndex];
+        if (!item) return;
+        const drvId = item.driveFileId || extractDriveId(item.url);
+        if (!drvId) return;
+        const nextEngine = state.activeDriveEngine === 'native' ? 'embed' : 'native';
+        renderDrivePlayerStage(item, drvId, nextEngine);
+        showToast(nextEngine === 'native' ? '⚡ 已切換為原生 HTML5 直串播放器' : '☁️ 已切換為 Google Drive 內嵌播放器');
       });
       $('#player-copy-link-btn').addEventListener('click', () => {
         const item = state.filteredItems[state.activePlayerIndex];
