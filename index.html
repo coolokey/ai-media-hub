@@ -2018,10 +2018,10 @@
       const text = $('#connection-text');
       if (connected) {
         badge.className = 'status-badge live';
-        badge.textContent = '☁️ 學校雲端已連線';
+        badge.textContent = state.proxyUrl ? '⚡ 雲端＋原生串流 v2.1' : '☁️ 學校雲端已連線';
         const scopeHint = state.detectedMaxScope === 'domain'
           ? '（學校網域目前設定為校內帳號可看）'
-          : '（支援公開連結與校內限定雙軌權限）';
+          : (state.proxyUrl ? '（已啟用 Cloudflare 原生高畫質秒播）' : '（支援公開連結與校內限定雙軌權限）');
         text.textContent = `已即時同步 ${OWNER_EMAIL} 無限雲端空間 ${scopeHint}`;
       } else {
         badge.className = 'status-badge';
