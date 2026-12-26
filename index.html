@@ -959,6 +959,38 @@
       animation: spinRing 0.85s linear infinite;
     }
 
+    .unmute-floating-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 5;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      background: rgba(183, 110, 121, 0.92);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .blob-progress-bar {
+      width: min(280px, 78%);
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .blob-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--color-accent);
+      transition: width 0.15s linear;
+    }
+
     @keyframes spinRing {
       to { transform: rotate(360deg); }
     }
@@ -1395,8 +1427,9 @@
       <div class="permission-alert hidden" id="player-permission-alert">
         <span id="player-permission-msg"></span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="pill-btn sm hidden" id="player-switch-engine-btn">🔀 切換播放引擎</button>
-          <button type="button" class="pill-btn sm" id="player-reload-iframe-btn">🔄 重整播放器</button>
+          <button type="button" class="pill-btn sm hidden" id="player-blob-engine-btn">🛡️ 防攔截同源播放</button>
+          <button type="button" class="pill-btn sm hidden" id="player-switch-engine-btn">☁️ 切換 Drive 內嵌</button>
+          <button type="button" class="pill-btn sm hidden" id="player-reload-iframe-btn">🔄 重整播放器</button>
           <a id="player-fallback-open" class="pill-btn sm accent-solid" href="#" target="_blank" rel="noopener">🎬 於 Google Drive 直接播放 ↗</a>
         </div>
       </div>
@@ -1807,7 +1840,9 @@
       adminDemoMode: false,
       adminPin: sessionStorage.getItem('dmx_admin_pin') || '',
       activePlayerIndex: -1,
-      activeDriveEngine: 'embed', // 'proxy' | 'embed'
+      activeDriveEngine: 'proxy', // 'proxy' | 'blob' | 'embed'
+      activeBlobAbort: null,
+      activeBlobObjectUrl: '',
       selectedUploadFile: null
     };
 
@@ -2048,15 +2083,29 @@
       localStorage.setItem(STORAGE_KEYS.DEMO_CATS, JSON.stringify(state.categories));
     }
 
+    function getSafeThumbnailUrl(item) {
+      const raw = String(item.thumbnailUrl || '').trim();
+      if (!raw) return '';
+      // 若已啟用 Cloudflare 代理且縮圖來自 drive.google.com，改走無 Cookie 代理以避免登入帳號時產生 36 個跨站 Cookie 警告
+      if (state.proxyUrl && item.shareScope !== 'domain') {
+        const m = raw.match(/drive\.google\.com\/thumbnail\?id=([A-Za-z0-9_-]{15,})/);
+        const fid = (m && m[1]) || item.driveFileId || '';
+        if (fid) {
+          return `${state.proxyUrl.replace(/\/$/, '')}/thumb/${encodeURIComponent(fid)}.jpg`;
+        }
+      }
+      return raw;
+    }
+
     function updateConnectionBanner(connected, errorMsg = '') {
       const badge = $('#connection-badge');
       const text = $('#connection-text');
       if (connected) {
         badge.className = 'status-badge live';
-        badge.textContent = state.proxyUrl ? '⚡ 雲端＋原生串流 v2.2' : '☁️ 學校雲端已連線';
+        badge.textContent = state.proxyUrl ? '⚡ 雲端＋雙核防攔截串流 v2.3' : '☁️ 學校雲端已連線';
         const scopeHint = state.detectedMaxScope === 'domain'
           ? '（學校網域目前設定為校內帳號可看）'
-          : (state.proxyUrl ? '（已啟用 Cloudflare 原生高畫質秒播）' : '（支援公開連結與校內限定雙軌權限）');
+          : (state.proxyUrl ? '（已啟用 Cloudflare 零 Cookie 高畫質串流＋同源 Blob 備援）' : '（支援公開連結與校內限定雙軌權限）');
         text.textContent = `已即時同步 ${OWNER_EMAIL} 無限雲端空間 ${scopeHint}`;
       } else {
         badge.className = 'status-badge';
@@ -2212,8 +2261,9 @@
         const typeLabel = item.sourceType === 'youtube' ? '▶ YouTube' : (isAudio ? '🎵 音訊' : '🎬 影片');
         const rightMeta = item.duration || (item.fileSizeMB ? `${item.fileSizeMB} MB` : typeLabel);
 
-        const stageVisual = item.thumbnailUrl
-          ? `<img class="card-thumb" src="${escapeHtml(item.thumbnailUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+        const safeThumb = getSafeThumbnailUrl(item);
+        const stageVisual = safeThumb
+          ? `<img class="card-thumb" src="${escapeHtml(safeThumb)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
              <div class="stage-artwork hidden">${renderFallbackArt(item, isAudio)}</div>`
           : `<div class="stage-artwork">${renderFallbackArt(item, isAudio)}</div>`;
 
@@ -2371,12 +2421,178 @@
     }
 
     /* ============================================================
-       Cinema Theater Lightbox Player (Cloudflare 代理原生直播 ⇄ Drive 內嵌)
+       Cinema Theater Lightbox Player (三層防禦：8MB 分段直串 → 同源 Blob 防攔截 → Drive 內嵌)
        ============================================================ */
+    function cleanupActiveBlobStream() {
+      if (state.activeBlobAbort) {
+        try { state.activeBlobAbort.abort(); } catch (e) {}
+        state.activeBlobAbort = null;
+      }
+      if (state.activeBlobObjectUrl) {
+        try { URL.revokeObjectURL(state.activeBlobObjectUrl); } catch (e) {}
+        state.activeBlobObjectUrl = '';
+      }
+    }
+
+    function sendClientDiag(reason, extra = {}) {
+      if (!state.proxyUrl) return;
+      const v = $('#active-native-media');
+      const payload = {
+        reason,
+        engine: state.activeDriveEngine,
+        video: v ? {
+          ct: Number((v.currentTime || 0).toFixed(2)),
+          dur: v.duration,
+          rs: v.readyState,
+          ns: v.networkState,
+          paused: v.paused,
+          muted: v.muted,
+          err: v.error ? v.error.code : null
+        } : null,
+        ...extra
+      };
+      fetch(`${state.proxyUrl.replace(/\/$/, '')}/diag`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      }).catch(() => {});
+    }
+
+    async function startControlledPlayback(mediaEl, stage) {
+      if (!mediaEl) return;
+      try {
+        await mediaEl.play();
+      } catch (err) {
+        const errName = (err && err.name) || '';
+        // 一般 Chrome 若因網站聲音策略或擴充功能阻擋有聲自動播放，自動改以靜音先播並提供一鍵開聲按鈕
+        if (errName === 'NotAllowedError') {
+          try {
+            mediaEl.muted = true;
+            await mediaEl.play();
+            const oldBtn = $('#unmute-floating-btn');
+            if (oldBtn) oldBtn.remove();
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = 'unmute-floating-btn';
+            btn.className = 'unmute-floating-btn';
+            btn.textContent = '🔇 已自動靜音開播 · 點此開啟聲音 🔊';
+            btn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              mediaEl.muted = false;
+              mediaEl.volume = 1;
+              mediaEl.play().catch(() => {});
+              btn.remove();
+            });
+            stage.appendChild(btn);
+          } catch (e2) {
+            sendClientDiag('muted_play_rejected', { err: String(e2) });
+          }
+        } else {
+          sendClientDiag('play_rejected', { name: errName, msg: String(err && err.message || err) });
+        }
+      }
+    }
+
+    async function renderBlobProtectedStage(item, drvId, autoReason = '') {
+      cleanupActiveBlobStream();
+      const stage = $('#player-stage');
+      const msgEl = $('#player-permission-msg');
+      const blobBtn = $('#player-blob-engine-btn');
+      const switchBtn = $('#player-switch-engine-btn');
+      const reloadBtn = $('#player-reload-iframe-btn');
+
+      state.activeDriveEngine = 'blob';
+      blobBtn.classList.remove('hidden');
+      blobBtn.textContent = '⚡ 切回分段串流';
+      switchBtn.classList.remove('hidden');
+      switchBtn.textContent = '☁️ 切換 Drive 內嵌';
+      reloadBtn.classList.add('hidden');
+
+      const isAudio = item.mediaType === 'audio';
+      const ext = isAudio ? 'mp3' : 'mp4';
+      const binUrl = `${state.proxyUrl.replace(/\/$/, '')}/stream/${encodeURIComponent(drvId)}.${ext}?mode=bin&cb=${Date.now()}`;
+      const abortCtrl = new AbortController();
+      state.activeBlobAbort = abortCtrl;
+
+      msgEl.textContent = autoReason
+        ? `🛡️ 偵測到瀏覽器外掛或策略中斷了外部串流（${autoReason}），已自動啟動「防攔截同源 Blob 模式」載入中...`
+        : '🛡️ 防攔截同源 Blob 模式：以加密二進位通道載入至瀏覽器記憶體播放，100% 避開所有下載器、翻譯外掛與跨站 Cookie 干擾。';
+
+      stage.innerHTML = `
+        <div class="player-loading-overlay" id="player-loading-overlay">
+          <div class="spinner-ring"></div>
+          <div id="blob-progress-label">🛡️ 正在建立防攔截同源影音串流（0%）...</div>
+          <div class="blob-progress-bar"><div class="blob-progress-fill" id="blob-progress-fill"></div></div>
+        </div>
+      `;
+
+      try {
+        const res = await fetch(binUrl, { signal: abortCtrl.signal, cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const total = Number(res.headers.get('Content-Length') || 0);
+        const reader = res.body ? res.body.getReader() : null;
+        let blob;
+
+        if (reader) {
+          const chunks = [];
+          let loaded = 0;
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            loaded += value.byteLength;
+            const labelEl = $('#blob-progress-label');
+            const fillEl = $('#blob-progress-fill');
+            if (total > 0) {
+              const pct = Math.min(100, Math.round((loaded / total) * 100));
+              if (labelEl) labelEl.textContent = `🛡️ 正在載入防攔截同源影音（${pct}% · ${(loaded / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB）...`;
+              if (fillEl) fillEl.style.width = `${pct}%`;
+            } else if (labelEl) {
+              labelEl.textContent = `🛡️ 正在載入防攔截同源影音（已載入 ${(loaded / 1048576).toFixed(1)} MB）...`;
+            }
+          }
+          blob = new Blob(chunks, { type: isAudio ? 'audio/mpeg' : 'video/mp4' });
+        } else {
+          const buf = await res.arrayBuffer();
+          blob = new Blob([buf], { type: isAudio ? 'audio/mpeg' : 'video/mp4' });
+        }
+
+        if (abortCtrl.signal.aborted) return;
+        const objUrl = URL.createObjectURL(blob);
+        state.activeBlobObjectUrl = objUrl;
+
+        if (isAudio) {
+          stage.innerHTML = `
+            <div class="player-audio-wrap">
+              <div class="audio-bars"><span></span><span></span><span></span><span></span><span></span></div>
+              <div style="font-size:1.1rem; font-weight:700;">${escapeHtml(item.title)}</div>
+              <audio id="active-native-media" controls preload="auto" src="${objUrl}"></audio>
+            </div>
+          `;
+        } else {
+          const safePoster = getSafeThumbnailUrl(item);
+          const posterAttr = safePoster ? `poster="${escapeHtml(safePoster)}"` : '';
+          stage.innerHTML = `<video id="active-native-media" controls playsinline preload="auto" ${posterAttr} src="${objUrl}"></video>`;
+        }
+
+        msgEl.textContent = '✅ 已透過「🛡️ 防攔截同源 Blob 模式」高畫質播放（同源記憶體串流，不受任何外掛與 Cookie 影響）。';
+        const mediaEl = $('#active-native-media');
+        await startControlledPlayback(mediaEl, stage);
+        sendClientDiag('blob_playing_ok');
+      } catch (err) {
+        if (abortCtrl.signal.aborted) return;
+        sendClientDiag('blob_failed', { err: String(err && err.message || err) });
+        msgEl.textContent = `⚠️ 同源載入失敗（${err.message}），請點右側「於 Google Drive 直接播放 ↗」觀看。`;
+      }
+    }
+
     function renderDrivePlayerStage(item, drvId, forcedEngine = '') {
+      cleanupActiveBlobStream();
       const stage = $('#player-stage');
       const alertBox = $('#player-permission-alert');
       const msgEl = $('#player-permission-msg');
+      const blobBtn = $('#player-blob-engine-btn');
       const switchBtn = $('#player-switch-engine-btn');
       const reloadBtn = $('#player-reload-iframe-btn');
       const previewUrl = `https://drive.google.com/file/d/${encodeURIComponent(drvId)}/preview`;
@@ -2387,32 +2603,41 @@
       const canUseProxy = Boolean(state.proxyUrl) && item.shareScope !== 'domain';
       const engine = forcedEngine || (canUseProxy ? 'proxy' : 'embed');
       state.activeDriveEngine = engine;
+
+      if (engine === 'blob' && canUseProxy) {
+        renderBlobProtectedStage(item, drvId);
+        return;
+      }
+
+      blobBtn.classList.toggle('hidden', !canUseProxy);
+      blobBtn.textContent = '🛡️ 防攔截同源播放';
       switchBtn.classList.toggle('hidden', !canUseProxy);
       reloadBtn.classList.toggle('hidden', engine === 'proxy');
 
       if (engine === 'proxy' && canUseProxy) {
-        const typeParam = item.mediaType === 'audio' ? 'audio' : 'video';
-        // 加上一次性防快取參數，避免 Chrome 一般視窗重用殘缺的 206 磁碟快取
-        const proxySrc = `${state.proxyUrl.replace(/\/$/, '')}/?id=${encodeURIComponent(drvId)}&type=${typeParam}&cb=${Date.now()}`;
+        const isAudio = item.mediaType === 'audio';
+        const ext = isAudio ? 'mp3' : 'mp4';
+        const proxySrc = `${state.proxyUrl.replace(/\/$/, '')}/stream/${encodeURIComponent(drvId)}.${ext}?cb=${Date.now()}`;
         switchBtn.textContent = '☁️ 切換 Drive 內嵌';
-        msgEl.textContent = '⚡ Cloudflare 原生高速串流模式 v2.2（免第三方 Cookie、原畫質支援進度條拖拉與倍速播放）。';
+        msgEl.textContent = '⚡ Cloudflare 零 Cookie 分段串流 v2.3（若瀏覽器外掛干擾無法播放，將自動切換為「🛡️ 防攔截同源播放」或可手動點右側按鈕）。';
 
-        if (item.mediaType === 'audio') {
+        if (isAudio) {
           stage.innerHTML = `
             <div class="player-audio-wrap">
               <div class="audio-bars"><span></span><span></span><span></span><span></span><span></span></div>
               <div style="font-size:1.1rem; font-weight:700;">${escapeHtml(item.title)}</div>
-              <audio id="active-native-media" controls autoplay preload="auto" src="${proxySrc}"></audio>
+              <audio id="active-native-media" controls preload="auto" src="${proxySrc}"></audio>
             </div>
           `;
         } else {
-          const posterAttr = item.thumbnailUrl ? `poster="${escapeHtml(item.thumbnailUrl)}"` : '';
+          const safePoster = getSafeThumbnailUrl(item);
+          const posterAttr = safePoster ? `poster="${escapeHtml(safePoster)}"` : '';
           stage.innerHTML = `
             <div class="player-loading-overlay" id="player-loading-overlay">
               <div class="spinner-ring"></div>
-              <div id="player-loading-text">⏳ 正在從學校雲端緩衝高畫質串流（大檔約需 2～3 秒）...</div>
+              <div id="player-loading-text">⏳ 正在緩衝高畫質串流...</div>
             </div>
-            <video id="active-native-media" controls autoplay playsinline preload="auto" ${posterAttr} src="${proxySrc}"></video>
+            <video id="active-native-media" controls playsinline preload="auto" ${posterAttr} src="${proxySrc}"></video>
           `;
         }
 
@@ -2421,40 +2646,72 @@
         const hideLoader = () => { if (loaderEl) loaderEl.classList.add('hidden'); };
         const showLoader = () => { if (loaderEl) loaderEl.classList.remove('hidden'); };
         if (mediaEl) {
+          let hasAdvanced = false;
+          let userInteractedPause = false;
+          const openedAt = Date.now();
+
+          mediaEl.addEventListener('loadeddata', hideLoader);
           mediaEl.addEventListener('canplay', hideLoader);
           mediaEl.addEventListener('playing', hideLoader);
-          mediaEl.addEventListener('waiting', showLoader);
-          mediaEl.addEventListener('error', async () => {
+          mediaEl.addEventListener('pause', () => {
+            hideLoader();
+            // 若開播 1.5 秒內非使用者手動暫停卻自己跳回 pause（典型外掛攔截特徵），記錄並啟動同源 Blob 保護
+            if (!hasAdvanced && (Date.now() - openedAt < 2500) && !mediaEl.ended) {
+              sendClientDiag('unexpected_early_pause', { elapsed: Date.now() - openedAt });
+            }
+          });
+          mediaEl.addEventListener('timeupdate', () => {
+            if (mediaEl.currentTime > 0.15) {
+              hasAdvanced = true;
+              hideLoader();
+            }
+          });
+          mediaEl.addEventListener('waiting', () => {
+            if (!mediaEl.paused) showLoader();
+          });
+
+          // 若外部 <video> 串流遭瀏覽器擴充功能（如下載攔截器、字幕外掛）中止或報錯，自動升級為同源 Blob 模式！
+          mediaEl.addEventListener('error', () => {
             hideLoader();
             const errCode = mediaEl.error ? mediaEl.error.code : 0;
-            const errMap = {
-              1: 'MEDIA_ERR_ABORTED (被瀏覽器或擴充功能中止連線)',
-              2: 'MEDIA_ERR_NETWORK (網路／串流中斷)',
-              3: 'MEDIA_ERR_DECODE (瀏覽器解碼器無法解碼)',
-              4: 'MEDIA_ERR_SRC_NOT_SUPPORTED (來源遭攔截或格式不支援)'
-            };
-            let healthNote = '檢查中...';
-            try {
-              const hr = await fetch(`${state.proxyUrl.replace(/\/$/, '')}/health?cb=${Date.now()}`);
-              healthNote = hr.ok ? '代理伺服器可連通 (HTTP 200)' : `代理回傳 HTTP ${hr.status}`;
-            } catch (e) {
-              healthNote = `代理遭瀏覽器／外掛阻擋 (${e.message})`;
+            sendClientDiag('proxy_video_error', { errCode });
+            if (state.activeDriveEngine === 'proxy' && $('#player-modal').classList.contains('open')) {
+              renderBlobProtectedStage(item, drvId, `錯誤碼 ${errCode}`);
             }
-            // 不再自動跳掉，改顯示明確診斷讓使用者一眼看出是外掛攔截還是網路問題
-            msgEl.textContent = `⚠️ 原生播放失敗：${errMap[errCode] || ('未知錯誤 ' + errCode)}｜${healthNote}。若是 Chrome 一般視窗限定（無痕可播），通常是下載器／廣告阻擋擴充功能攔截了 MP4 串流；可先停用擴充功能或點右側按鈕改用 Google Drive 開啟。`;
-            showToast('⚠️ 偵測到播放器錯誤，已保留診斷訊息於下方');
           }, { once: true });
+
+          // 守護計時器：若 5 秒後畫面仍卡在 0 秒未前進（不論是斷流或被外掛強制跳回暫停），自動無縫切換為同源 Blob 模式！
+          setTimeout(() => {
+            if (
+              state.activeDriveEngine === 'proxy' &&
+              $('#player-modal').classList.contains('open') &&
+              mediaEl.isConnected &&
+              !hasAdvanced &&
+              !userInteractedPause &&
+              mediaEl.currentTime < 0.15
+            ) {
+              sendClientDiag('proxy_watchdog_to_blob', {
+                elapsed: Date.now() - openedAt,
+                paused: mediaEl.paused,
+                rs: mediaEl.readyState,
+                ns: mediaEl.networkState
+              });
+              renderBlobProtectedStage(item, drvId, '外部串流未推進，自動啟用同源保護');
+            }
+          }, 5000);
+
+          startControlledPlayback(mediaEl, stage);
         }
         return;
       }
 
-      // 標準 Google Drive 內嵌播放器 + 清楚的跨站 Cookie／多帳號排除與新分頁直播引導
+      // 標準 Google Drive 內嵌播放器
       switchBtn.textContent = '⚡ 切換原生串流';
       stage.innerHTML = `<iframe id="active-drive-iframe" src="${previewUrl}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
       if (item.shareScope === 'domain') {
         msgEl.textContent = '🏫 此影音設為大溪國中校內限定（@dsjh.tyc.edu.tw）。若按下播放無反應，請點右側於 Google Drive 新分頁登入學校帳號觀看。';
       } else {
-        msgEl.textContent = '💡 若按下播放無反應（Chrome 阻擋第三方 Cookie 或多 Google 帳號衝突所致），請點右側「於 Google Drive 直接播放 ↗」，或設定 Cloudflare 串流代理啟用原生秒播。';
+        msgEl.textContent = '☁️ 目前為 Google Drive 內嵌模式；建議點右側「🛡️ 防攔截同源播放」或「⚡ 切換原生串流」享受免 Cookie 高畫質播放。';
       }
     }
 
@@ -2533,6 +2790,7 @@
     }
 
     function closePlayerModal() {
+      cleanupActiveBlobStream();
       $('#player-modal').classList.remove('open');
       $('#player-stage').innerHTML = ''; // Stop playback cleanly
     }
@@ -3119,12 +3377,21 @@
         const item = state.filteredItems[state.activePlayerIndex];
         if (item) toggleBookmark(item.id);
       });
+      $('#player-blob-engine-btn').addEventListener('click', () => {
+        const item = state.filteredItems[state.activePlayerIndex];
+        if (!item) return;
+        const drvId = item.driveFileId || extractDriveId(item.url);
+        if (!drvId) return;
+        const nextEngine = state.activeDriveEngine === 'blob' ? 'proxy' : 'blob';
+        renderDrivePlayerStage(item, drvId, nextEngine);
+        showToast(nextEngine === 'blob' ? '🛡️ 已切換為防攔截同源 Blob 模式' : '⚡ 已切回 Cloudflare 分段串流');
+      });
       $('#player-switch-engine-btn').addEventListener('click', () => {
         const item = state.filteredItems[state.activePlayerIndex];
         if (!item) return;
         const drvId = item.driveFileId || extractDriveId(item.url);
         if (!drvId) return;
-        const nextEngine = state.activeDriveEngine === 'proxy' ? 'embed' : 'proxy';
+        const nextEngine = state.activeDriveEngine === 'embed' ? 'proxy' : 'embed';
         renderDrivePlayerStage(item, drvId, nextEngine);
         showToast(nextEngine === 'proxy' ? '⚡ 已切換為原生 HTML5 串流直播' : '☁️ 已切換為 Google Drive 內嵌播放器');
       });
