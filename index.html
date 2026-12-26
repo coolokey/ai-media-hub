@@ -1360,6 +1360,7 @@
       <div class="permission-alert hidden" id="player-permission-alert">
         <span id="player-permission-msg"></span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="pill-btn sm hidden" id="player-switch-engine-btn">🔀 切換播放引擎</button>
           <button type="button" class="pill-btn sm" id="player-reload-iframe-btn">🔄 重整播放器</button>
           <a id="player-fallback-open" class="pill-btn sm accent-solid" href="#" target="_blank" rel="noopener">🎬 於 Google Drive 直接播放 ↗</a>
         </div>
@@ -1603,6 +1604,21 @@
               <p style="margin-top:6px;">請先將 <code>gas/Code.gs</code> 部署在 <strong>tf51149@dsjh.tyc.edu.tw</strong> 的 Apps Script 後，把 <code>/exec</code> 網址貼在上方測試。詳細步驟請見 <code>DEPLOY_GUIDE.md</code>。</p>
             </div>
           </div>
+
+          <div class="form-field full" style="margin-top:8px; padding-top:14px; border-top:1px solid var(--color-input-border);">
+            <label class="form-label" for="proxy-url-input">⚡ Cloudflare Worker 串流代理網址（選填，解決跨站 Cookie 封鎖、啟用原生 HTML5 秒播）</label>
+            <input type="url" id="proxy-url-input" class="form-input" placeholder="https://dmx-drive-stream.你的帳號.workers.dev" />
+          </div>
+          <div class="form-field full" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="pill-btn sm accent-solid" id="save-proxy-url-btn">💾 儲存並測試串流代理</button>
+            <button type="button" class="pill-btn sm" id="clear-proxy-url-btn">清除代理設定</button>
+          </div>
+          <div class="form-field full">
+            <div class="info-box" id="proxy-status-box">
+              <strong>🎬 原生串流代理狀態</strong>
+              <p style="margin-top:4px;">尚未設定 Cloudflare Worker 網址（目前 Google Drive 影片使用內嵌播放器）。設定後所有公開影片將自動改用原生高畫質 <code>&lt;video&gt;</code> 直播！</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1617,11 +1633,12 @@
        這樣所有人打開 GitHub Pages 就會自動連上學校雲端空間！
        ============================================================ */
     const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyHiCzEDoeY52-F5DcwCHe8jRMtKlnIdGNOZ3-qCTE-CADMWs5gI8_NtT9zouOP3aPG/exec';
-    const STREAM_PROXY_URL = ''; // 選填：若部署 Cloudflare Worker 代理學校 Drive 串流，填入 Worker 網址即可啟用原生 <video> 免 Cookie 直播
+    const DEFAULT_STREAM_PROXY_URL = ''; // 部署完 Cloudflare Worker 後可填入 https://xxx.workers.dev，讓所有訪客自動啟用原生秒播
     const OWNER_EMAIL = 'tf51149@dsjh.tyc.edu.tw';
     const STORAGE_KEYS = {
       THEME: 'dmx_media_theme',
       GAS_URL: 'dmx_media_gas_url',
+      PROXY_URL: 'dmx_media_proxy_url',
       BOOKMARKS: 'dmx_media_bookmarks',
       DEMO_ITEMS: 'dmx_media_demo_items_v1',
       DEMO_CATS: 'dmx_media_demo_cats_v1'
@@ -1739,6 +1756,7 @@
        ============================================================ */
     const state = {
       gasUrl: localStorage.getItem(STORAGE_KEYS.GAS_URL) || DEFAULT_GAS_URL,
+      proxyUrl: localStorage.getItem(STORAGE_KEYS.PROXY_URL) || DEFAULT_STREAM_PROXY_URL,
       isLiveCloud: false,
       rootFolderUrl: 'https://drive.google.com',
       detectedMaxScope: 'public',
@@ -1754,6 +1772,7 @@
       adminDemoMode: false,
       adminPin: sessionStorage.getItem('dmx_admin_pin') || '',
       activePlayerIndex: -1,
+      activeDriveEngine: 'embed', // 'proxy' | 'embed'
       selectedUploadFile: null
     };
 
@@ -1942,6 +1961,8 @@
 
     async function loadCatalog(silent = false) {
       $('#gas-url-input').value = state.gasUrl;
+      $('#proxy-url-input').value = state.proxyUrl;
+      updateProxyStatusBox();
 
       if (!state.gasUrl) {
         loadDemoData();
@@ -2315,21 +2336,31 @@
     }
 
     /* ============================================================
-       Cinema Theater Lightbox Player
+       Cinema Theater Lightbox Player (Cloudflare 代理原生直播 ⇄ Drive 內嵌)
        ============================================================ */
-    function renderDrivePlayerStage(item, drvId) {
+    function renderDrivePlayerStage(item, drvId, forcedEngine = '') {
       const stage = $('#player-stage');
       const alertBox = $('#player-permission-alert');
       const msgEl = $('#player-permission-msg');
+      const switchBtn = $('#player-switch-engine-btn');
+      const reloadBtn = $('#player-reload-iframe-btn');
       const previewUrl = `https://drive.google.com/file/d/${encodeURIComponent(drvId)}/preview`;
 
       alertBox.classList.remove('hidden');
       $('#player-fallback-open').href = item.url || `https://drive.google.com/file/d/${drvId}/view`;
 
-      // 若已設定 Cloudflare Worker 串流代理，優先走原生 HTML5 <video>/<audio>（100% 繞過第三方 Cookie）
-      if (STREAM_PROXY_URL && item.shareScope !== 'domain') {
-        const proxySrc = `${STREAM_PROXY_URL.replace(/\/$/, '')}/?id=${encodeURIComponent(drvId)}`;
-        msgEl.textContent = '⚡ 已透過串流代理以原生高畫質播放（免第三方 Cookie、支援進度拖拉與倍速）。';
+      const canUseProxy = Boolean(state.proxyUrl) && item.shareScope !== 'domain';
+      const engine = forcedEngine || (canUseProxy ? 'proxy' : 'embed');
+      state.activeDriveEngine = engine;
+      switchBtn.classList.toggle('hidden', !canUseProxy);
+      reloadBtn.classList.toggle('hidden', engine === 'proxy');
+
+      if (engine === 'proxy' && canUseProxy) {
+        const typeParam = item.mediaType === 'audio' ? 'audio' : 'video';
+        const proxySrc = `${state.proxyUrl.replace(/\/$/, '')}/?id=${encodeURIComponent(drvId)}&type=${typeParam}`;
+        switchBtn.textContent = '☁️ 切換 Drive 內嵌';
+        msgEl.textContent = '⚡ Cloudflare 原生高速串流模式（免第三方 Cookie、原畫質支援進度條拖拉與倍速播放）。';
+
         if (item.mediaType === 'audio') {
           stage.innerHTML = `
             <div class="player-audio-wrap">
@@ -2342,15 +2373,26 @@
           const posterAttr = item.thumbnailUrl ? `poster="${escapeHtml(item.thumbnailUrl)}"` : '';
           stage.innerHTML = `<video id="active-native-media" controls autoplay playsinline preload="metadata" ${posterAttr} src="${proxySrc}"></video>`;
         }
+
+        const mediaEl = $('#active-native-media');
+        if (mediaEl) {
+          mediaEl.addEventListener('error', () => {
+            if (state.activeDriveEngine === 'proxy') {
+              showToast('串流代理暫時無法讀取此檔，已自動切換回 Google Drive 內嵌播放器');
+              renderDrivePlayerStage(item, drvId, 'embed');
+            }
+          }, { once: true });
+        }
         return;
       }
 
       // 標準 Google Drive 內嵌播放器 + 清楚的跨站 Cookie／多帳號排除與新分頁直播引導
+      switchBtn.textContent = '⚡ 切換原生串流';
       stage.innerHTML = `<iframe id="active-drive-iframe" src="${previewUrl}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
       if (item.shareScope === 'domain') {
         msgEl.textContent = '🏫 此影音設為大溪國中校內限定（@dsjh.tyc.edu.tw）。若按下播放無反應，請點右側於 Google Drive 新分頁登入學校帳號觀看。';
       } else {
-        msgEl.textContent = '💡 若按下播放無反應（Chrome 阻擋第三方 Cookie 或多 Google 帳號衝突所致），請點右側「於 Google Drive 直接播放 ↗」，或在網址列右側允許第三方 Cookie 後重整。';
+        msgEl.textContent = '💡 若按下播放無反應（Chrome 阻擋第三方 Cookie 或多 Google 帳號衝突所致），請點右側「於 Google Drive 直接播放 ↗」，或設定 Cloudflare 串流代理啟用原生秒播。';
       }
     }
 
@@ -2879,6 +2921,56 @@
       }
     }
 
+    function updateProxyStatusBox(extraHtml = '') {
+      const box = $('#proxy-status-box');
+      if (!box) return;
+      if (extraHtml) {
+        box.innerHTML = extraHtml;
+        return;
+      }
+      if (state.proxyUrl) {
+        box.innerHTML = `
+          <strong>⚡ 原生串流代理已啟用</strong>
+          <p style="margin-top:4px;">目前代理：<code>${escapeHtml(state.proxyUrl)}</code>（公開 Google Drive 影片／音訊將自動使用原生 HTML5 秒播，免第三方 Cookie！）</p>
+        `;
+      } else {
+        box.innerHTML = `
+          <strong>🎬 原生串流代理尚未設定</strong>
+          <p style="margin-top:4px;">目前使用 Google Drive 內嵌播放器。完成 Cloudflare Worker 部署並貼上網址後，即可啟用原生 <code>&lt;video&gt;</code> 高畫質秒播！</p>
+        `;
+      }
+    }
+
+    async function testAndSaveProxyUrl() {
+      const raw = $('#proxy-url-input').value.trim().replace(/\/$/, '');
+      if (!raw) {
+        localStorage.removeItem(STORAGE_KEYS.PROXY_URL);
+        state.proxyUrl = DEFAULT_STREAM_PROXY_URL;
+        updateProxyStatusBox();
+        showToast('已清除串流代理設定');
+        return;
+      }
+
+      updateProxyStatusBox('⏳ 正在測試 Cloudflare Worker 串流代理連線...');
+      try {
+        const res = await fetch(`${raw}/health`);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || '健康檢查未通過');
+        localStorage.setItem(STORAGE_KEYS.PROXY_URL, raw);
+        state.proxyUrl = raw;
+        updateProxyStatusBox(`
+          <strong>✅ 串流代理運作正常！</strong>
+          <p style="margin-top:4px;">服務：<code>${escapeHtml(data.service || 'worker')}</code>｜已啟用原生 HTML5 <code>&lt;video&gt;</code> 高速直播模式，現在關閉視窗點擊 MV 就能直接秒播！</p>
+        `);
+        showToast('⚡ Cloudflare 串流代理連線成功！');
+      } catch (err) {
+        updateProxyStatusBox(`
+          <strong>❌ 串流代理測試失敗</strong>
+          <p style="margin-top:4px;">錯誤訊息：${escapeHtml(err.message)}（請確認網址格式為 <code>https://xxx.workers.dev</code> 且已按下 Deploy）。</p>
+        `);
+      }
+    }
+
     /* ============================================================
        Bind All Events
        ============================================================ */
@@ -2965,6 +3057,15 @@
         const item = state.filteredItems[state.activePlayerIndex];
         if (item) toggleBookmark(item.id);
       });
+      $('#player-switch-engine-btn').addEventListener('click', () => {
+        const item = state.filteredItems[state.activePlayerIndex];
+        if (!item) return;
+        const drvId = item.driveFileId || extractDriveId(item.url);
+        if (!drvId) return;
+        const nextEngine = state.activeDriveEngine === 'proxy' ? 'embed' : 'proxy';
+        renderDrivePlayerStage(item, drvId, nextEngine);
+        showToast(nextEngine === 'proxy' ? '⚡ 已切換為原生 HTML5 串流直播' : '☁️ 已切換為 Google Drive 內嵌播放器');
+      });
       $('#player-reload-iframe-btn').addEventListener('click', () => {
         const iframe = $('#active-drive-iframe');
         if (iframe) {
@@ -3046,6 +3147,11 @@
       $('#clear-gas-url-btn').addEventListener('click', () => {
         $('#gas-url-input').value = '';
         testAndSaveGasUrl();
+      });
+      $('#save-proxy-url-btn').addEventListener('click', testAndSaveProxyUrl);
+      $('#clear-proxy-url-btn').addEventListener('click', () => {
+        $('#proxy-url-input').value = '';
+        testAndSaveProxyUrl();
       });
 
       // Escape key closes modals
