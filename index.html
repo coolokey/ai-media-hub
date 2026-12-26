@@ -1,0 +1,2999 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大貿險家 AI影音基地｜自製影音與收藏分類館</title>
+  <meta name="description" content="大貿險家 AI影音基地：串聯學校無限雲端空間，整合自製 AI MV、雙人饒舌對決、教學影片、原創配樂與收藏影音分類播放。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       大貿險家 品牌設計系統（與「大貿險家 AI教育 工具箱」同源）
+       預設淺色：玫瑰金柔光玻璃新擬態
+       深色模式：紫金劇院沉浸玻璃新擬態
+       ============================================================ */
+    :root {
+      /* Dark Mode (Cinema Purple & Gold) */
+      --bg-gradient: linear-gradient(135deg, #301934 0%, #4E2C5B 100%);
+      --color-text-primary: #ffffff;
+      --color-text-secondary: rgba(255, 255, 255, 0.84);
+      --color-text-muted: rgba(255, 255, 255, 0.62);
+      --color-input-placeholder: rgba(255, 255, 255, 0.52);
+      --color-glass-bg: rgba(255, 255, 255, 0.06);
+      --color-glass-strong: rgba(34, 18, 42, 0.88);
+      --color-glass-highlight: rgba(255, 255, 255, 0.28);
+      --color-input-bg: rgba(0, 0, 0, 0.24);
+      --color-input-border: rgba(255, 255, 255, 0.28);
+      --color-accent: #FFD700;
+      --color-accent-soft: rgba(255, 215, 0, 0.16);
+      --color-accent-ink: #2b1430;
+      --color-chip-bg: rgba(255, 255, 255, 0.09);
+      --color-chip-active-bg: linear-gradient(135deg, rgba(255, 215, 0, 0.3), rgba(255, 215, 0, 0.12));
+      --color-danger: #ff7b8a;
+      --color-success: #5ce1a6;
+      --color-warn: #ffd166;
+
+      /* Pill button metallic bevel shadows (Dark) */
+      --btn-bg: rgba(255, 255, 255, 0.08);
+      --btn-shadow-1: rgba(0, 0, 0, 0.08);
+      --btn-shadow-2: rgba(255, 255, 255, 0.45);
+      --btn-shadow-3: rgba(0, 0, 0, 0.28);
+      --btn-shadow-4: rgba(255, 255, 255, 0.18);
+      --btn-border-grad: linear-gradient(135deg, rgba(255, 255, 255, 0.5), rgba(255, 215, 0, 0.25), rgba(255, 255, 255, 0.12));
+
+      --glass-outer-shadow: 0px 8px 26px -10px rgba(0, 0, 0, 0.58);
+      --glass-hover-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), 0 0 28px rgba(255, 215, 0, 0.14);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --transition: 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.light-mode {
+      /* Light Mode (Rose Gold — default brand match) */
+      --bg-gradient: linear-gradient(135deg, #FFF5F5 0%, #FAD7D7 100%);
+      --color-text-primary: #4C3B3B;
+      --color-text-secondary: rgba(76, 59, 59, 0.85);
+      --color-text-muted: rgba(76, 59, 59, 0.62);
+      --color-input-placeholder: rgba(76, 59, 59, 0.5);
+      --color-glass-bg: rgba(255, 255, 255, 0.46);
+      --color-glass-strong: rgba(255, 248, 248, 0.94);
+      --color-glass-highlight: rgba(255, 255, 255, 0.85);
+      --color-input-bg: rgba(255, 255, 255, 0.42);
+      --color-input-border: rgba(76, 59, 59, 0.2);
+      --color-accent: #B76E79;
+      --color-accent-soft: rgba(183, 110, 121, 0.14);
+      --color-accent-ink: #ffffff;
+      --color-chip-bg: rgba(255, 255, 255, 0.55);
+      --color-chip-active-bg: linear-gradient(135deg, rgba(183, 110, 121, 0.28), rgba(255, 255, 255, 0.72));
+      --color-danger: #c93b4b;
+      --color-success: #1b8a5a;
+      --color-warn: #a86b00;
+
+      /* Pill button metallic bevel shadows (Light) */
+      --btn-bg: rgba(255, 255, 255, 0.58);
+      --btn-shadow-1: rgba(255, 255, 255, 0.7);
+      --btn-shadow-2: rgba(0, 0, 0, 0.18);
+      --btn-shadow-3: rgba(76, 59, 59, 0.14);
+      --btn-shadow-4: rgba(76, 59, 59, 0.08);
+      --btn-border-grad: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(183, 110, 121, 0.35), rgba(76, 59, 59, 0.18));
+
+      --glass-outer-shadow: 0px 8px 24px -10px rgba(76, 59, 59, 0.36);
+      --glass-hover-shadow: 0 14px 30px rgba(76, 59, 59, 0.24), 0 0 24px rgba(183, 110, 121, 0.18);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", "Noto Sans TC", sans-serif;
+      color: var(--color-text-primary);
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    /* Ambient particle canvas */
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: "Poppins", "Noto Sans TC", sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .container {
+      width: min(92%, 1220px);
+      margin: 0 auto;
+    }
+
+    /* Signature Glass Container */
+    .glass-container {
+      position: relative;
+      background: var(--color-glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-outer-shadow);
+      border: 1px solid var(--color-glass-highlight);
+    }
+
+    /* Signature Metallic-Bevel Pill Button (from 大貿險家 工具箱) */
+    .pill-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0.58rem 1.2rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      background:
+        linear-gradient(180deg, var(--btn-bg), var(--btn-bg)) padding-box,
+        var(--btn-border-grad) border-box;
+      color: var(--color-text-primary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      box-shadow:
+        inset 0 2px 2px var(--btn-shadow-1),
+        inset 0 -2px 3px var(--btn-shadow-2),
+        0 4px 8px -3px var(--btn-shadow-3),
+        0 0 0 1px var(--btn-shadow-4) inset;
+      transition: transform var(--transition), box-shadow var(--transition), background var(--transition), border-color var(--transition);
+    }
+
+    .pill-btn:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 2px 3px var(--btn-shadow-1),
+        inset 0 -2px 4px var(--btn-shadow-2),
+        0 8px 16px -4px var(--btn-shadow-3);
+    }
+
+    .pill-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .pill-btn.active,
+    .pill-btn.primary {
+      background: var(--color-chip-active-bg);
+      border-color: var(--color-accent);
+      font-weight: 600;
+    }
+
+    .pill-btn.accent-solid {
+      background: var(--color-accent);
+      color: var(--color-accent-ink);
+      border-color: var(--color-accent);
+      font-weight: 600;
+      box-shadow: 0 6px 18px -4px rgba(183, 110, 121, 0.55);
+    }
+
+    .pill-btn.icon-only {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      font-size: 1.05rem;
+    }
+
+    .pill-btn.sm {
+      padding: 0.42rem 0.92rem;
+      font-size: 0.83rem;
+    }
+
+    .pill-btn.danger {
+      border-color: var(--color-danger);
+      color: var(--color-danger);
+    }
+
+    .pill-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ============================================================
+       Header
+       ============================================================ */
+    .site-header {
+      position: sticky;
+      top: 10px;
+      z-index: 100;
+      width: min(94%, 1260px);
+      margin: 10px auto 0;
+      padding: 14px 22px;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      color: var(--color-accent-ink);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+    }
+
+    .site-title {
+      font-size: clamp(1.25rem, 3vw, 1.65rem);
+      line-height: 1.2;
+    }
+
+    .main-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--color-text-muted);
+      display: inline-block;
+    }
+
+    .admin-dot.unlocked {
+      background: var(--color-success);
+      box-shadow: 0 0 8px var(--color-success);
+    }
+
+    /* ============================================================
+       Hero Section
+       ============================================================ */
+    .hero {
+      padding: 40px 0 28px;
+      text-align: center;
+    }
+
+    .hero-card {
+      padding: 36px 28px 30px;
+      overflow: hidden;
+    }
+
+    .hero-avatar-wrap {
+      display: inline-flex;
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .hero-avatar {
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--color-glass-highlight);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+      background: var(--color-accent-soft);
+    }
+
+    .hero-live-pill {
+      position: absolute;
+      bottom: 2px;
+      right: -6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--color-accent);
+      color: var(--color-accent-ink);
+      font-size: 0.72rem;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .hero-title {
+      font-size: clamp(1.9rem, 4.6vw, 2.85rem);
+      margin-bottom: 10px;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.95rem, 1.8vw, 1.12rem);
+      color: var(--color-text-secondary);
+      max-width: 720px;
+      margin: 0 auto 16px;
+    }
+
+    .hero-contact {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--color-chip-bg);
+      border: 1px solid var(--color-input-border);
+      font-size: 0.85rem;
+      color: var(--color-text-secondary);
+      margin-bottom: 22px;
+      cursor: pointer;
+      transition: transform var(--transition), border-color var(--transition);
+    }
+
+    .hero-contact:hover {
+      transform: translateY(-1px);
+      border-color: var(--color-accent);
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(110px, 1fr));
+      gap: 12px;
+      max-width: 760px;
+      margin: 0 auto;
+      padding-top: 18px;
+      border-top: 1px solid var(--color-input-border);
+    }
+
+    .stat-box {
+      padding: 10px 8px;
+      border-radius: 16px;
+      background: var(--color-chip-bg);
+    }
+
+    .stat-num {
+      font-family: "Poppins", sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--color-accent);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--color-text-muted);
+    }
+
+    /* ============================================================
+       Status Banner (Demo vs Live Cloud)
+       ============================================================ */
+    .status-strip {
+      margin: 0 auto 24px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+
+    .status-strip-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--color-accent-soft);
+      color: var(--color-accent);
+      border: 1px solid var(--color-accent);
+    }
+
+    .status-badge.live {
+      color: var(--color-success);
+      border-color: var(--color-success);
+      background: rgba(27, 138, 90, 0.12);
+    }
+
+    /* ============================================================
+       Catalog Controls (Matching 工具箱 signature center controls)
+       ============================================================ */
+    .catalog-section {
+      padding: 12px 0 64px;
+    }
+
+    .section-heading {
+      text-align: center;
+      font-size: clamp(1.6rem, 3.6vw, 2.25rem);
+      margin-bottom: 22px;
+    }
+
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    .quick-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-search-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 780px;
+    }
+
+    /* Signature Category Dropdown */
+    .dropdown-wrapper {
+      position: relative;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-6px);
+      min-width: 240px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 10px;
+      border-radius: var(--radius-lg);
+      background: var(--color-glass-strong);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--color-glass-highlight);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .dropdown-menu.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .dropdown-item {
+      width: 100%;
+      justify-content: space-between;
+      padding: 0.5rem 0.95rem;
+      font-size: 0.88rem;
+    }
+
+    .count-pill {
+      font-family: "Poppins", sans-serif;
+      font-size: 0.74rem;
+      padding: 1px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--color-accent-soft);
+      color: var(--color-accent);
+      font-weight: 600;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 420px;
+    }
+
+    #search-input {
+      width: 100%;
+      padding: 0.72rem 2.6rem 0.72rem 1.35rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--color-input-border);
+      background: var(--color-input-bg);
+      backdrop-filter: blur(6px);
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    #search-input::placeholder {
+      color: var(--color-input-placeholder);
+    }
+
+    #search-input:focus {
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px var(--color-accent-soft);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--color-text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: block;
+    }
+
+    .sort-select {
+      padding: 0.65rem 1.1rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--color-input-border);
+      background: var(--color-input-bg);
+      font-size: 0.88rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .sort-select option {
+      background: #2e1a36;
+      color: #ffffff;
+    }
+
+    body.light-mode .sort-select option {
+      background: #fff5f5;
+      color: #4C3B3B;
+    }
+
+    .active-filter-summary {
+      font-size: 0.86rem;
+      color: var(--color-text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* ============================================================
+       Media Cards Grid
+       ============================================================ */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 28px;
+    }
+
+    .media-card {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+
+    .media-card:hover {
+      transform: translateY(-6px) scale(1.012);
+      box-shadow: var(--glass-hover-shadow);
+    }
+
+    .card-stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: linear-gradient(135deg, rgba(48, 25, 52, 0.92), rgba(183, 110, 121, 0.72));
+      cursor: pointer;
+    }
+
+    .card-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s ease;
+    }
+
+    .media-card:hover .card-thumb {
+      transform: scale(1.05);
+    }
+
+    /* Custom artwork fallback for Audio / missing thumbnail */
+    .stage-artwork {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      padding: 16px 18px 42px;
+      color: #ffffff;
+      text-align: center;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(255, 215, 0, 0.28), transparent 52%),
+        radial-gradient(circle at 80% 80%, rgba(183, 110, 121, 0.35), transparent 55%),
+        linear-gradient(135deg, #3b1f44 0%, #6d3a58 58%, #b76e79 100%);
+    }
+
+    .audio-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 28px;
+      opacity: 0.55;
+    }
+
+    .audio-bars span {
+      width: 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.9);
+      animation: eqBounce 1.4s ease-in-out infinite;
+    }
+
+    .audio-bars span:nth-child(1) { height: 14px; animation-delay: 0s; }
+    .audio-bars span:nth-child(2) { height: 30px; animation-delay: 0.2s; }
+    .audio-bars span:nth-child(3) { height: 22px; animation-delay: 0.4s; }
+    .audio-bars span:nth-child(4) { height: 34px; animation-delay: 0.15s; }
+    .audio-bars span:nth-child(5) { height: 18px; animation-delay: 0.35s; }
+
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.55); opacity: 0.7; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+
+    .stage-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.58) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.25s ease;
+    }
+
+    .play-ring {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      padding-left: 3px;
+      transform: scale(0.92);
+      transition: transform var(--transition), background var(--transition);
+    }
+
+    .media-card:hover .play-ring {
+      transform: scale(1.08);
+      background: var(--color-accent);
+      color: var(--color-accent-ink);
+      border-color: var(--color-accent);
+    }
+
+    .stage-top-left,
+    .stage-top-right,
+    .stage-bottom-left,
+    .stage-bottom-right {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 2;
+    }
+
+    .stage-top-left { top: 10px; left: 10px; flex-wrap: wrap; max-width: 68%; }
+    .stage-top-right { top: 10px; right: 10px; }
+    .stage-bottom-left { bottom: 10px; left: 10px; }
+    .stage-bottom-right { bottom: 10px; right: 10px; }
+
+    .stage-pill {
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(20, 12, 24, 0.68);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .stage-pill.fav {
+      background: rgba(255, 196, 0, 0.9);
+      color: #2c1700;
+      border-color: transparent;
+    }
+
+    .stage-pill.domain {
+      background: rgba(45, 114, 210, 0.86);
+    }
+
+    .stage-pill.private {
+      background: rgba(190, 42, 68, 0.88);
+    }
+
+    .bookmark-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(20, 12, 24, 0.62);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .bookmark-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .bookmark-btn.saved {
+      background: #e14b6a;
+      border-color: #ff9eb2;
+    }
+
+    .card-body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-desc {
+      font-size: 0.88rem;
+      color: var(--color-text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      min-height: 2.8em;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-chip {
+      font-size: 0.74rem;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--color-chip-bg);
+      border: 1px solid var(--color-input-border);
+      color: var(--color-text-muted);
+    }
+
+    .card-actions {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Empty state */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 52px 24px;
+    }
+
+    .empty-state h3 {
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      color: var(--color-text-secondary);
+      margin-bottom: 18px;
+    }
+
+    /* ============================================================
+       Modal & Lightbox Base
+       ============================================================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(18, 9, 24, 0.72);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: min(100%, 940px);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--color-glass-strong);
+      border: 1px solid var(--color-glass-highlight);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.55);
+      padding: 22px 24px 24px;
+      position: relative;
+      animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 1.28rem;
+      line-height: 1.3;
+    }
+
+    .player-stage {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #120916;
+      border: 1px solid var(--color-input-border);
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .player-stage iframe,
+    .player-stage video {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .player-audio-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+      color: #ffffff;
+      text-align: center;
+      background: linear-gradient(135deg, #2d1636, #6d3a55);
+    }
+
+    .player-audio-wrap audio {
+      width: min(100%, 520px);
+    }
+
+    .permission-alert {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--color-accent-soft);
+      border: 1px solid var(--color-accent);
+      font-size: 0.86rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .player-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .player-desc {
+      font-size: 0.94rem;
+      color: var(--color-text-secondary);
+      white-space: pre-wrap;
+    }
+
+    .player-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--color-input-border);
+    }
+
+    /* ============================================================
+       Admin Studio Modal
+       ============================================================ */
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--color-input-border);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border-radius: 14px;
+      border: 1px solid var(--color-input-border);
+      background: var(--color-input-bg);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .form-select option {
+      background: #2e1a36;
+      color: #ffffff;
+    }
+
+    body.light-mode .form-select option {
+      background: #fff5f5;
+      color: #4C3B3B;
+    }
+
+    .form-textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px var(--color-accent-soft);
+    }
+
+    .dropzone {
+      border: 2px dashed var(--color-input-border);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      background: var(--color-chip-bg);
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition);
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      border-color: var(--color-accent);
+      background: var(--color-accent-soft);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.88rem;
+    }
+
+    .check-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .info-box {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--color-chip-bg);
+      border: 1px solid var(--color-input-border);
+      font-size: 0.86rem;
+      color: var(--color-text-secondary);
+    }
+
+    .info-box.warn {
+      border-color: var(--color-warn);
+      background: rgba(255, 209, 102, 0.12);
+    }
+
+    .fav-preview-card {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--color-chip-bg);
+      border: 1px solid var(--color-input-border);
+    }
+
+    .fav-preview-card img {
+      width: 128px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .admin-list-table {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      margin-top: 12px;
+    }
+
+    .admin-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--color-chip-bg);
+      border: 1px solid var(--color-input-border);
+      font-size: 0.86rem;
+    }
+
+    .folder-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(360px, calc(100vw - 36px));
+    }
+
+    .toast {
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--color-glass-strong);
+      border: 1px solid var(--color-accent);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+      font-size: 0.88rem;
+      animation: modalPop 0.2s ease;
+    }
+
+    /* Footer */
+    .site-footer {
+      width: min(92%, 1220px);
+      margin: 0 auto 28px;
+      padding: 20px 24px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--color-text-secondary);
+    }
+
+    .site-footer a {
+      color: var(--color-accent);
+      font-weight: 600;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 768px) {
+      .site-header { padding: 12px 16px; }
+      .header-inner { flex-direction: column; align-items: stretch; }
+      .brand-link { justify-content: center; }
+      .main-nav { justify-content: center; }
+      .hero-avatar { width: 112px; height: 112px; }
+      .hero-stats { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: 1fr; }
+      .media-grid { grid-template-columns: 1fr; }
+      .modal-dialog { padding: 18px 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="light-mode">
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
+  <!-- ==================== Header ==================== -->
+  <header class="site-header glass-container">
+    <div class="header-inner">
+      <a href="#top" class="brand-link">
+        <span class="brand-mark" aria-hidden="true">▶</span>
+        <span class="site-title">大貿險家 AI影音基地</span>
+      </a>
+      <nav class="main-nav" aria-label="主導覽列">
+        <a class="pill-btn sm" href="https://coolokey.github.io/AI-registration-team-leader/" target="_blank" rel="noopener">
+          🧰 AI教育工具箱
+        </a>
+        <button type="button" class="pill-btn sm" id="open-favorites-nav">
+          ⭐ 收藏影音
+        </button>
+        <button type="button" class="pill-btn sm" id="open-admin-btn">
+          <span class="admin-dot" id="admin-status-dot"></span>
+          上傳 / 管理
+        </button>
+        <button type="button" class="pill-btn icon-only" id="theme-toggle-btn" title="切換淺色玫瑰金／深色紫金劇院主題" aria-label="切換佈景主題">
+          🌙
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <!-- ==================== Hero ==================== -->
+    <section class="hero">
+      <div class="hero-card glass-container">
+        <div class="hero-avatar-wrap">
+          <img
+            id="brand-avatar"
+            class="hero-avatar"
+            src="https://coolokey.github.io/AI-registration-team-leader/%E5%9C%96%E7%89%871.png"
+            alt="大貿險家 AI影音基地 代表圖像"
+          />
+          <span class="hero-live-pill">AI MEDIA</span>
+        </div>
+        <h1 class="hero-title">影音分類展示 × 學校雲端無限基地</h1>
+        <p class="hero-subtitle">
+          集中典藏自製 AI MV、雙人饒舌對決、教學影音、原創配樂與精選收藏影片。<br />
+          透過學校 Google 雲端空間自動分類同步，支援公開瀏覽、校內限定權限控管與站內劇院播放。
+        </p>
+        <button type="button" class="hero-contact" id="copy-email-btn" title="點擊複製聯絡信箱">
+          ✉️ 聯繫與管理帳號：<strong>tf51149@dsjh.tyc.edu.tw</strong>（點此複製）
+        </button>
+
+        <div class="hero-actions">
+          <a href="#catalog" class="pill-btn accent-solid">🎬 開始探索影音</a>
+          <button type="button" class="pill-btn" id="hero-fav-btn">⭐ 我的收藏影音</button>
+          <button type="button" class="pill-btn" id="hero-upload-btn">📤 上傳自製影音</button>
+        </div>
+
+        <div class="hero-stats" aria-label="影音館統計">
+          <div class="stat-box">
+            <div class="stat-num" id="stat-total">0</div>
+            <div class="stat-label">收錄影音總數</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-categories">0</div>
+            <div class="stat-label">影音主題分類</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-self">0</div>
+            <div class="stat-label">自製影音檔案</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num" id="stat-favorites">0</div>
+            <div class="stat-label">精選收藏影音</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== Cloud Connection Status Strip ==================== -->
+    <div class="status-strip glass-container" id="connection-strip">
+      <div class="status-strip-left">
+        <span class="status-badge" id="connection-badge">🧪 預覽範例模式</span>
+        <span id="connection-text">尚未連接 GAS 雲端網址，目前顯示內建示範清單；點擊右側即可連上 tf51149@dsjh.tyc.edu.tw 無限空間。</span>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="pill-btn sm" id="quick-refresh-btn">🔄 重新整理</button>
+        <button type="button" class="pill-btn sm" id="quick-connect-btn">⚙️ 設定雲端連線</button>
+      </div>
+    </div>
+
+    <!-- ==================== Catalog Section ==================== -->
+    <section id="catalog" class="catalog-section">
+      <h2 class="section-heading">影音總覽</h2>
+
+      <div class="controls-stack">
+        <!-- Quick Mode Filter Pills -->
+        <div class="quick-tabs" role="tablist" aria-label="快速篩選">
+          <button type="button" class="pill-btn sm active" data-mode="all">全部影音</button>
+          <button type="button" class="pill-btn sm" data-mode="self">🎬 自製影音</button>
+          <button type="button" class="pill-btn sm" data-mode="favorites">⭐ 收藏影音</button>
+          <button type="button" class="pill-btn sm" data-mode="audio">🎵 原創音訊</button>
+          <button type="button" class="pill-btn sm" data-mode="bookmarks">🔖 我的書籤 (<span id="bookmark-count">0</span>)</button>
+        </div>
+
+        <!-- Dropdown + Search + Sort -->
+        <div class="filter-search-row">
+          <div class="dropdown-wrapper">
+            <button type="button" class="pill-btn" id="category-dropdown-btn" aria-haspopup="listbox" aria-expanded="false">
+              <span id="category-dropdown-label">篩選分類：顯示全部</span> ▼
+            </button>
+            <div class="dropdown-menu" id="category-dropdown-menu" role="listbox"></div>
+          </div>
+
+          <div class="search-box">
+            <input type="text" id="search-input" placeholder="輸入片名、分類、標籤或筆記搜尋..." autocomplete="off" />
+            <button type="button" class="search-clear" id="search-clear-btn" aria-label="清除搜尋">✕</button>
+          </div>
+
+          <select id="sort-select" class="sort-select" aria-label="排序方式">
+            <option value="featured">排序：精選 / 最新</option>
+            <option value="newest">排序：最新上架</option>
+            <option value="title">排序：名稱 A → Z</option>
+            <option value="size">排序：檔案容量</option>
+          </select>
+        </div>
+
+        <div class="active-filter-summary" id="filter-summary"></div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div class="media-grid" id="media-grid"></div>
+    </section>
+  </main>
+
+  <!-- ==================== Footer ==================== -->
+  <footer class="site-footer glass-container">
+    <p>
+      © 2026 大貿險家 AI影音基地. All rights reserved. ｜
+      聯繫與雲端空間：<a href="mailto:tf51149@dsjh.tyc.edu.tw">tf51149@dsjh.tyc.edu.tw</a> ｜
+      <a href="https://coolokey.github.io/AI-registration-team-leader/" target="_blank" rel="noopener">返回 AI教育工具箱</a>
+    </p>
+  </footer>
+
+  <!-- ==================== Cinema Theater Player Modal ==================== -->
+  <div class="modal-backdrop" id="player-modal" role="dialog" aria-modal="true" aria-labelledby="player-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px;" id="player-badges"></div>
+          <h3 class="modal-title" id="player-modal-title">影音標題</h3>
+        </div>
+        <button type="button" class="pill-btn icon-only" id="close-player-btn" aria-label="關閉播放器">✕</button>
+      </div>
+
+      <div class="player-stage" id="player-stage"></div>
+
+      <div class="permission-alert hidden" id="player-permission-alert">
+        <span id="player-permission-msg"></span>
+        <a id="player-fallback-open" class="pill-btn sm" href="#" target="_blank" rel="noopener">前往原檔開啟 ↗</a>
+      </div>
+
+      <div class="player-meta">
+        <p class="player-desc" id="player-desc"></p>
+        <div class="card-tags" id="player-tags"></div>
+      </div>
+
+      <div class="player-footer">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="pill-btn sm" id="player-prev-btn">⏮ 上一支</button>
+          <button type="button" class="pill-btn sm" id="player-next-btn">下一支 ⏭</button>
+          <button type="button" class="pill-btn sm" id="player-bookmark-btn">🔖 加入書籤</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="pill-btn sm" id="player-copy-link-btn">🔗 複製連結</button>
+          <a class="pill-btn sm accent-solid" id="player-external-link" href="#" target="_blank" rel="noopener">開啟原檔 / 新分頁 ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Admin Studio Modal ==================== -->
+  <div class="modal-backdrop" id="admin-modal" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="admin-modal-title">🎛️ 大貿險家影音管理後台</h3>
+          <p style="font-size:0.84rem; color:var(--color-text-muted); margin-top:2px;">
+            帳號：tf51149@dsjh.tyc.edu.tw（寫入與上傳皆需後端管理員密鑰驗證）
+          </p>
+        </div>
+        <button type="button" class="pill-btn icon-only" id="close-admin-btn" aria-label="關閉管理後台">✕</button>
+      </div>
+
+      <!-- Admin Navigation Tabs -->
+      <div class="admin-tabs">
+        <button type="button" class="pill-btn sm active" data-admin-tab="upload">📤 上傳自製影音</button>
+        <button type="button" class="pill-btn sm" data-admin-tab="favorite">⭐ 新增收藏影音</button>
+        <button type="button" class="pill-btn sm" data-admin-tab="sync">☁️ 同步與權限管理</button>
+        <button type="button" class="pill-btn sm" data-admin-tab="settings">⚙️ 連線設定</button>
+      </div>
+
+      <!-- Auth Gate Bar (for upload/favorite/sync tabs) -->
+      <div id="admin-auth-bar" class="info-box" style="margin-bottom:16px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+          <div id="admin-auth-status">🔒 請輸入 GAS 管理員密鑰（ADMIN_PIN）以解鎖上傳與管理功能</div>
+          <div id="admin-login-controls" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input type="password" id="admin-pin-input" class="form-input" placeholder="輸入管理員密鑰..." style="width:185px; padding:0.45rem 0.85rem;" />
+            <button type="button" class="pill-btn sm accent-solid" id="admin-login-btn">解鎖後台</button>
+            <button type="button" class="pill-btn sm" id="admin-demo-unlock-btn" title="在未連 GAS 前先體驗介面">預覽測試</button>
+          </div>
+          <button type="button" class="pill-btn sm hidden" id="admin-logout-btn">鎖定登出</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: Upload Self-Made Media -->
+      <div class="admin-panel" id="panel-upload">
+        <form id="upload-form" class="form-grid">
+          <div class="form-field full">
+            <label class="form-label">選擇自製影音檔案（MP4 / WebM / MOV / MP3 / WAV / M4A）</label>
+            <div class="dropzone" id="media-dropzone">
+              <input type="file" id="media-file-input" accept="video/*,audio/*" class="hidden" />
+              <p style="font-weight:600; margin-bottom:4px;">📂 點此選擇或拖放自製影音檔案</p>
+              <p style="font-size:0.82rem; color:var(--color-text-muted);" id="selected-file-info">
+                ≤ 35MB 可直接由網頁上傳至學校 Google Drive；超過 35MB 系統將引導直開分類資料夾高速上傳！
+              </p>
+            </div>
+          </div>
+
+          <!-- Large file guidance box (auto-shown if > 35MB) -->
+          <div class="form-field full hidden" id="large-file-guide">
+            <div class="info-box warn">
+              <p style="font-weight:600; margin-bottom:6px;">⚡ 偵測到大容量影音檔（超過 35MB）— 建議走「學校無限空間高速直傳」</p>
+              <p style="margin-bottom:10px;">
+                因 Google Apps Script 單次網頁傳輸上限為 50MB，大於 35MB 的高畫質影片請直接拖進學校 Google Drive 對應分類資料夾（無限空間、穩定續傳），上傳完成後按一鍵同步即刻上架！
+              </p>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <a class="pill-btn sm accent-solid" id="open-target-folder-btn" href="https://drive.google.com" target="_blank" rel="noopener">📂 開啟該分類 Drive 資料夾</a>
+                <button type="button" class="pill-btn sm" id="large-file-sync-btn">🔄 傳完點我一鍵同步</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="upload-title">影音標題 *</label>
+            <input type="text" id="upload-title" class="form-input" placeholder="例如：借我一下 60秒 3D 卡通動畫 MV" required />
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="upload-category">所屬分類（對應 Google Drive 子資料夾）*</label>
+            <select id="upload-category" class="form-select" required></select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="upload-scope">權限控管（學校帳號防呆保護）</label>
+            <select id="upload-scope" class="form-select">
+              <option value="public">🌐 公開（知道連結的使用者皆可觀看）</option>
+              <option value="domain">🏫 校內限定（僅限 @dsjh.tyc.edu.tw 帳號）</option>
+              <option value="private">🔒 私人草稿（僅管理員登入後可見）</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="upload-cover-input">自訂封面圖（選填，未選則自動抓 Drive 縮圖）</label>
+            <input type="file" id="upload-cover-input" class="form-input" accept="image/*" />
+          </div>
+
+          <div class="form-field full">
+            <label class="form-label" for="upload-desc">影音簡介 / 製作筆記</label>
+            <textarea id="upload-desc" class="form-textarea" placeholder="說明這支影片的亮點、使用工具（如 Colab G4 + MiniMax-H3、Flow Music）或教學重點..."></textarea>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="upload-tags">標籤（以逗號分隔）</label>
+            <input type="text" id="upload-tags" class="form-input" placeholder="例如：AI MV, 3D動畫, 教學範例" />
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="upload-duration">片長標註（選填）</label>
+            <input type="text" id="upload-duration" class="form-input" placeholder="例如：01:00 或 03:25" />
+          </div>
+
+          <div class="form-field full check-row">
+            <label><input type="checkbox" id="upload-is-fav" /> ⭐ 同時加入「收藏影音」篩選</label>
+            <label><input type="checkbox" id="upload-is-featured" /> ✨ 設為首頁精選置頂</label>
+          </div>
+
+          <div class="form-field full" style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="pill-btn accent-solid" id="upload-submit-btn">🚀 上傳至學校雲端空間</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab 2: Add Curated Favorite -->
+      <div class="admin-panel hidden" id="panel-favorite">
+        <form id="favorite-form" class="form-grid">
+          <div class="form-field full">
+            <label class="form-label" for="fav-url">影音網址 *（支援 YouTube / Shorts / Google Drive 分享連結 / 直接影音連結）</label>
+            <input type="url" id="fav-url" class="form-input" placeholder="貼上 https://www.youtube.com/watch?v=... 或 Google Drive 連結" required />
+          </div>
+
+          <div class="form-field full hidden" id="fav-preview-wrap">
+            <div class="fav-preview-card">
+              <img id="fav-preview-img" src="" alt="自動擷取縮圖預覽" />
+              <div>
+                <div style="font-weight:600; font-size:0.9rem;" id="fav-preview-source">偵測來源</div>
+                <div style="font-size:0.8rem; color:var(--color-text-muted);">已自動解析嵌入播放器與封面縮圖</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="fav-title">收藏標題 *</label>
+            <input type="text" id="fav-title" class="form-input" placeholder="例如：不用買 3D 加速卡！最便宜 AI 影片生成方案" required />
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="fav-category">歸屬分類（預設：收藏影音）</label>
+            <select id="fav-category" class="form-select"></select>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="fav-tags">收藏標籤（以逗號分隔）</label>
+            <input type="text" id="fav-tags" class="form-input" value="精選收藏" placeholder="例如：AI教學, 靈感參考, 運鏡技巧" />
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="fav-scope">顯示權限</label>
+            <select id="fav-scope" class="form-select">
+              <option value="public">🌐 公開顯示</option>
+              <option value="domain">🏫 標記校內參考</option>
+              <option value="private">🔒 僅自己私藏（不公開）</option>
+            </select>
+          </div>
+
+          <div class="form-field full">
+            <label class="form-label" for="fav-desc">收藏筆記 / 推薦原因</label>
+            <textarea id="fav-desc" class="form-textarea" placeholder="記下為什麼收藏這支影片、哪一段值得參考、或上課可搭配的單元..."></textarea>
+          </div>
+
+          <div class="form-field full check-row">
+            <label><input type="checkbox" id="fav-is-featured" /> ✨ 設為首頁精選置頂</label>
+          </div>
+
+          <div class="form-field full" style="display:flex; justify-content:flex-end;">
+            <button type="submit" class="pill-btn accent-solid" id="fav-submit-btn">⭐ 加入收藏影音</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab 3: Drive Sync, Categories & Permission Audit -->
+      <div class="admin-panel hidden" id="panel-sync">
+        <div class="info-box" style="margin-bottom:14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div>
+              <strong>☁️ Google Drive 自動同步（大檔與批次上架）</strong>
+              <p style="font-size:0.82rem; margin-top:2px;">把影片或同名封面圖直接丟進學校 Drive 子資料夾，按一下同步即可全部上架並自動檢查分享權限。</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <a class="pill-btn sm" id="sync-root-folder-link" href="https://drive.google.com" target="_blank" rel="noopener">📂 開啟雲端總資料夾</a>
+              <button type="button" class="pill-btn sm accent-solid" id="run-sync-btn">🔄 立即掃描同步 Drive</button>
+            </div>
+          </div>
+          <div class="folder-chips" id="admin-folder-chips"></div>
+        </div>
+
+        <!-- Quick Create Category -->
+        <div class="info-box" style="margin-bottom:14px;">
+          <strong>➕ 新增分類（同步建立 Google Drive 子資料夾）</strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <input type="text" id="new-cat-icon" class="form-input" value="🎬" style="width:62px; text-align:center;" aria-label="分類圖示" />
+            <input type="text" id="new-cat-name" class="form-input" placeholder="輸入新分類名稱（例如：社團活動紀錄）" style="flex:1; min-width:180px;" />
+            <button type="button" class="pill-btn sm accent-solid" id="create-cat-btn">建立分類</button>
+          </div>
+        </div>
+
+        <!-- Manage Items & Permissions -->
+        <div>
+          <strong style="font-size:0.92rem;">🛡️ 現有影音與權限管理（可即時切換公開／校內限定／私人或移除）</strong>
+          <div class="admin-list-table" id="admin-items-list"></div>
+        </div>
+      </div>
+
+      <!-- Tab 4: GAS Connection Settings -->
+      <div class="admin-panel hidden" id="panel-settings">
+        <div class="form-grid">
+          <div class="form-field full">
+            <label class="form-label" for="gas-url-input">Google Apps Script 網頁應用程式網址（結尾為 /exec）</label>
+            <input type="url" id="gas-url-input" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div class="form-field full" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="pill-btn sm accent-solid" id="save-gas-url-btn">💾 儲存並連線測試</button>
+            <button type="button" class="pill-btn sm" id="clear-gas-url-btn">切回本機預覽範例</button>
+          </div>
+          <div class="form-field full">
+            <div class="info-box" id="health-report-box">
+              <strong>📋 連線與學校權限診斷資訊</strong>
+              <p style="margin-top:6px;">請先將 <code>gas/Code.gs</code> 部署在 <strong>tf51149@dsjh.tyc.edu.tw</strong> 的 Apps Script 後，把 <code>/exec</code> 網址貼在上方測試。詳細步驟請見 <code>DEPLOY_GUIDE.md</code>。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script>
+    /* ============================================================
+       系統設定：部署完成後可將 GAS Web App URL 直接填在這裡，
+       這樣所有人打開 GitHub Pages 就會自動連上學校雲端空間！
+       ============================================================ */
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbyHiCzEDoeY52-F5DcwCHe8jRMtKlnIdGNOZ3-qCTE-CADMWs5gI8_NtT9zouOP3aPG/exec';
+    const OWNER_EMAIL = 'tf51149@dsjh.tyc.edu.tw';
+    const STORAGE_KEYS = {
+      THEME: 'dmx_media_theme',
+      GAS_URL: 'dmx_media_gas_url',
+      BOOKMARKS: 'dmx_media_bookmarks',
+      DEMO_ITEMS: 'dmx_media_demo_items_v1',
+      DEMO_CATS: 'dmx_media_demo_cats_v1'
+    };
+    const DIRECT_UPLOAD_LIMIT_MB = 35;
+
+    /* ============================================================
+       內建示範資料（未連接 GAS 前立即呈現完整排版與操作體驗）
+       ============================================================ */
+    const INITIAL_DEMO_CATEGORIES = [
+      { name: 'AI 原創 MV', icon: '🎬', folderId: '', folderUrl: 'https://drive.google.com', description: 'AI 生成音樂影片與個人 MV 創作', isCollection: false },
+      { name: '雙人饒舌對決', icon: '🎤', folderId: '', folderUrl: 'https://drive.google.com', description: '歷史人物、主題對決與雙人對唱影音', isCollection: false },
+      { name: 'AI 教學影音', icon: '🎓', folderId: '', folderUrl: 'https://drive.google.com', description: '教學示範、AI 工具操作與研習錄影', isCollection: false },
+      { name: 'AI 短劇與動畫', icon: '🎭', folderId: '', folderUrl: 'https://drive.google.com', description: '原創短劇、分鏡動畫與劇情短片', isCollection: false },
+      { name: '原創音樂與配樂', icon: '🎵', folderId: '', folderUrl: 'https://drive.google.com', description: 'Suno、Google Flow Music 原創音檔與伴奏', isCollection: false },
+      { name: '學生創作成果', icon: '✨', folderId: '', folderUrl: 'https://drive.google.com', description: '課堂作品、專題展示與學生影音紀錄', isCollection: false },
+      { name: '收藏影音', icon: '⭐', folderId: '', folderUrl: 'https://drive.google.com', description: '精選收藏的 YouTube、教學影片與靈感素材', isCollection: true }
+    ];
+
+    const INITIAL_DEMO_ITEMS = [
+      {
+        id: 'demo_mv_1',
+        title: '借我一下｜60秒 3D 卡通動畫雙人對唱 MV（範例）',
+        category: 'AI 原創 MV',
+        mediaType: 'video',
+        sourceType: 'demo',
+        driveFileId: '',
+        url: '',
+        thumbnailUrl: '',
+        description: '結合 Google Colab G4 + MiniMax-H3 雲端生成與原曲對嘴疊軌流程的自製 MV 展示卡片。連上學校 Google Drive 後會自動抓取真實影片與封面縮圖。',
+        tags: 'AI MV, 3D動畫, 雙人對唱',
+        duration: '01:00',
+        isFavorite: false,
+        isFeatured: true,
+        shareScope: 'public',
+        fileSizeMB: 24.6,
+        createdAt: '2026-12-25T10:00:00Z'
+      },
+      {
+        id: 'demo_fav_1',
+        title: '不用買 3D 加速卡！最便宜的 AI 影片生成方案',
+        category: '收藏影音',
+        mediaType: 'youtube',
+        sourceType: 'youtube',
+        driveFileId: '',
+        url: 'https://www.youtube.com/watch?v=rtqk8M1K85c',
+        thumbnailUrl: 'https://img.youtube.com/vi/rtqk8M1K85c/hqdefault.jpg',
+        description: '【實測可直接站內播放】Google Colab G4 雲端生成 MiniMax-H3 影片完整工作流教學，適合無獨立顯卡環境。',
+        tags: '精選收藏, Colab G4, AI影片教學',
+        duration: 'YouTube',
+        isFavorite: true,
+        isFeatured: true,
+        shareScope: 'public',
+        fileSizeMB: 0,
+        createdAt: '2026-12-24T09:30:00Z'
+      },
+      {
+        id: 'demo_fav_2',
+        title: '手把手教學：AI 饒舌對決影片，沒顯卡也能做',
+        category: '收藏影音',
+        mediaType: 'youtube',
+        sourceType: 'youtube',
+        driveFileId: '',
+        url: 'https://www.youtube.com/watch?v=g3eu728wjO8',
+        thumbnailUrl: 'https://img.youtube.com/vi/g3eu728wjO8/hqdefault.jpg',
+        description: '【實測可直接站內播放】雙人分軌防串音、旋律副歌設計、破音字雙軌校音與自動品管檢查實戰教學。',
+        tags: '精選收藏, 饒舌對決, MV製作',
+        duration: 'YouTube',
+        isFavorite: true,
+        isFeatured: false,
+        shareScope: 'public',
+        fileSizeMB: 0,
+        createdAt: '2026-12-23T14:20:00Z'
+      },
+      {
+        id: 'demo_audio_1',
+        title: '借我一下｜原創 60 秒雙人對唱母帶（MP3 範例）',
+        category: '原創音樂與配樂',
+        mediaType: 'audio',
+        sourceType: 'demo',
+        driveFileId: '',
+        url: '',
+        thumbnailUrl: '',
+        description: '純音訊檔案會自動套用專屬音波封面視覺卡片，支援直接上傳 MP3 / WAV 到學校雲端硬碟並線上收聽。',
+        tags: '原創配樂, Flow Music, 台灣華語',
+        duration: '01:00',
+        isFavorite: false,
+        isFeatured: false,
+        shareScope: 'public',
+        fileSizeMB: 2.4,
+        createdAt: '2026-12-22T18:10:00Z'
+      },
+      {
+        id: 'demo_stu_1',
+        title: '大溪國中課堂 AI 影音專題成果展（校內限定範例）',
+        category: '學生創作成果',
+        mediaType: 'video',
+        sourceType: 'demo',
+        driveFileId: '',
+        url: '',
+        thumbnailUrl: '',
+        description: '示範「🏫 校內限定 (@dsjh.tyc.edu.tw)」權限標記：涉及學生肖像或校內活動的影片可單獨鎖定僅校內帳號觀看。',
+        tags: '大溪國中, 校內限定, 學生作品',
+        duration: '02:45',
+        isFavorite: false,
+        isFeatured: false,
+        shareScope: 'domain',
+        fileSizeMB: 86.2,
+        createdAt: '2026-12-21T11:00:00Z'
+      }
+    ];
+
+    /* ============================================================
+       Application State
+       ============================================================ */
+    const state = {
+      gasUrl: localStorage.getItem(STORAGE_KEYS.GAS_URL) || DEFAULT_GAS_URL,
+      isLiveCloud: false,
+      rootFolderUrl: 'https://drive.google.com',
+      detectedMaxScope: 'public',
+      categories: [],
+      items: [],
+      filteredItems: [],
+      currentMode: 'all', // all | self | favorites | audio | bookmarks
+      currentCategory: 'ALL',
+      searchQuery: '',
+      sortBy: 'featured',
+      bookmarks: new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.BOOKMARKS) || '[]')),
+      adminUnlocked: false,
+      adminDemoMode: false,
+      adminPin: sessionStorage.getItem('dmx_admin_pin') || '',
+      activePlayerIndex: -1,
+      selectedUploadFile: null
+    };
+
+    /* ============================================================
+       DOM Helpers
+       ============================================================ */
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const stack = $('#toast-stack');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 220);
+      }, 3200);
+    }
+
+    /* ============================================================
+       Theme Management & Particle Background
+       ============================================================ */
+    function initTheme() {
+      const saved = localStorage.getItem(STORAGE_KEYS.THEME) || 'light';
+      applyTheme(saved);
+      $('#theme-toggle-btn').addEventListener('click', () => {
+        const next = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+        applyTheme(next);
+        localStorage.setItem(STORAGE_KEYS.THEME, next);
+      });
+    }
+
+    function applyTheme(mode) {
+      const isLight = mode === 'light';
+      document.body.classList.toggle('light-mode', isLight);
+      $('#theme-toggle-btn').textContent = isLight ? '🌙' : '☀️';
+      $('#theme-toggle-btn').title = isLight ? '切換為深色紫金劇院模式' : '切換為淺色玫瑰金模式';
+    }
+
+    function initParticles() {
+      const canvas = $('#particles-canvas');
+      const ctx = canvas.getContext('2d');
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
+      const count = Math.min(48, Math.floor((w * h) / 26000));
+      const pts = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.42,
+        vy: (Math.random() - 0.5) * 0.42,
+        r: Math.random() * 2 + 1.1
+      }));
+
+      window.addEventListener('resize', () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        const isLight = document.body.classList.contains('light-mode');
+        const dotColor = isLight ? 'rgba(183, 110, 121, 0.45)' : 'rgba(255, 215, 0, 0.45)';
+        const linkColor = isLight ? 'rgba(169, 130, 136, 0.18)' : 'rgba(155, 89, 182, 0.24)';
+
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > w) p.vx *= -1;
+          if (p.y < 0 || p.y > h) p.vy *= -1;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = dotColor;
+          ctx.fill();
+
+          for (let j = i + 1; j < pts.length; j++) {
+            const q = pts[j];
+            const dx = p.x - q.x;
+            const dy = p.y - q.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 130) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = linkColor;
+              ctx.lineWidth = 1 - dist / 130;
+              ctx.stroke();
+            }
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        tick();
+      }
+    }
+
+    /* ============================================================
+       Media URL Parsing Utilities
+       ============================================================ */
+    function extractYouTubeId(url) {
+      const m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : '';
+    }
+
+    function extractDriveId(url) {
+      const m = String(url || '').match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([A-Za-z0-9_-]{15,})/);
+      return m ? m[1] : '';
+    }
+
+    function parseUrlMetadata(url) {
+      const ytId = extractYouTubeId(url);
+      if (ytId) {
+        return {
+          sourceType: 'youtube',
+          mediaType: 'youtube',
+          label: 'YouTube 影片（支援站內劇院播放）',
+          thumbnailUrl: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
+          driveFileId: ''
+        };
+      }
+      const drvId = extractDriveId(url);
+      if (drvId) {
+        return {
+          sourceType: 'drive',
+          mediaType: 'video',
+          label: 'Google Drive 雲端影音（支援站內嵌入播放）',
+          thumbnailUrl: `https://drive.google.com/thumbnail?id=${drvId}&sz=w1000`,
+          driveFileId: drvId
+        };
+      }
+      if (/\.(mp3|wav|m4a|ogg)(\?|$)/i.test(url)) {
+        return { sourceType: 'url', mediaType: 'audio', label: '直接音訊連結', thumbnailUrl: '', driveFileId: '' };
+      }
+      if (/\.(mp4|webm|mov)(\?|$)/i.test(url)) {
+        return { sourceType: 'url', mediaType: 'video', label: '直接影片連結', thumbnailUrl: '', driveFileId: '' };
+      }
+      return { sourceType: 'url', mediaType: 'external', label: '外部參考網頁／影音連結', thumbnailUrl: '', driveFileId: '' };
+    }
+
+    function scopeMeta(scope) {
+      if (scope === 'domain') return { label: '🏫 校內限定', cls: 'domain' };
+      if (scope === 'private') return { label: '🔒 私人草稿', cls: 'private' };
+      return { label: '🌐 公開', cls: 'public' };
+    }
+
+    /* ============================================================
+       Data Loading (GAS Cloud vs Local Demo Mode)
+       ============================================================ */
+    async function gasPost(payload) {
+      if (!state.gasUrl) throw new Error('尚未設定 GAS 網址');
+      const res = await fetch(state.gasUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        throw new Error(data.error || '後端回傳錯誤');
+      }
+      return data;
+    }
+
+    async function loadCatalog(silent = false) {
+      $('#gas-url-input').value = state.gasUrl;
+
+      if (!state.gasUrl) {
+        loadDemoData();
+        updateConnectionBanner(false);
+        renderAll();
+        return;
+      }
+
+      try {
+        if (!silent) showToast('正在同步學校雲端影音清單...');
+        let data;
+        if (state.adminUnlocked && state.adminPin) {
+          data = await gasPost({ action: 'adminList', adminPin: state.adminPin });
+        } else {
+          const res = await fetch(`${state.gasUrl}${state.gasUrl.includes('?') ? '&' : '?'}action=list`);
+          data = await res.json();
+          if (!data.ok) throw new Error(data.error || '讀取清單失敗');
+        }
+
+        state.isLiveCloud = true;
+        state.categories = data.categories || [];
+        state.items = data.items || [];
+        state.rootFolderUrl = data.rootFolderUrl || 'https://drive.google.com';
+        state.detectedMaxScope = data.detectedMaxScope || 'public';
+        updateConnectionBanner(true);
+        renderAll();
+        if (!silent) showToast(`☁️ 已載入 ${state.items.length} 筆學校雲端影音`);
+      } catch (err) {
+        console.error(err);
+        state.isLiveCloud = false;
+        loadDemoData();
+        updateConnectionBanner(false, err.message);
+        renderAll();
+        showToast('雲端連線失敗，已先切換為預覽模式：' + err.message);
+      }
+    }
+
+    function loadDemoData() {
+      const savedItems = localStorage.getItem(STORAGE_KEYS.DEMO_ITEMS);
+      const savedCats = localStorage.getItem(STORAGE_KEYS.DEMO_CATS);
+      state.categories = savedCats ? JSON.parse(savedCats) : structuredClone(INITIAL_DEMO_CATEGORIES);
+      state.items = savedItems ? JSON.parse(savedItems) : structuredClone(INITIAL_DEMO_ITEMS);
+      state.isLiveCloud = false;
+    }
+
+    function persistDemoData() {
+      localStorage.setItem(STORAGE_KEYS.DEMO_ITEMS, JSON.stringify(state.items));
+      localStorage.setItem(STORAGE_KEYS.DEMO_CATS, JSON.stringify(state.categories));
+    }
+
+    function updateConnectionBanner(connected, errorMsg = '') {
+      const badge = $('#connection-badge');
+      const text = $('#connection-text');
+      if (connected) {
+        badge.className = 'status-badge live';
+        badge.textContent = '☁️ 學校雲端已連線';
+        const scopeHint = state.detectedMaxScope === 'domain'
+          ? '（學校網域目前設定為校內帳號可看）'
+          : '（支援公開連結與校內限定雙軌權限）';
+        text.textContent = `已即時同步 ${OWNER_EMAIL} 無限雲端空間 ${scopeHint}`;
+      } else {
+        badge.className = 'status-badge';
+        badge.textContent = errorMsg ? '⚠️ 雲端連線異常' : '🧪 預覽範例模式';
+        text.textContent = errorMsg
+          ? `連線失敗（${errorMsg}），請檢查 GAS 部署權限或學校網域存取設定。`
+          : `尚未連接 GAS 網址，目前顯示範例清單（其中 2 支收藏 YouTube 可立即播放！）；設定 ${OWNER_EMAIL} 的 GAS 後即啟用無限空間。`;
+      }
+    }
+
+    /* ============================================================
+       Filtering, Sorting & Rendering
+       ============================================================ */
+    function getFilteredItems() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.items
+        .filter((item) => {
+          if (state.currentMode === 'self') {
+            if (item.sourceType === 'youtube' || item.category.includes('收藏')) return false;
+          } else if (state.currentMode === 'favorites') {
+            if (!item.isFavorite && !item.category.includes('收藏')) return false;
+          } else if (state.currentMode === 'audio') {
+            if (item.mediaType !== 'audio') return false;
+          } else if (state.currentMode === 'bookmarks') {
+            if (!state.bookmarks.has(item.id)) return false;
+          }
+
+          if (state.currentCategory !== 'ALL' && item.category !== state.currentCategory) {
+            return false;
+          }
+
+          if (q) {
+            const hay = `${item.title} ${item.category} ${item.description} ${item.tags} ${item.fileName || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (state.sortBy === 'title') return a.title.localeCompare(b.title, 'zh-Hant');
+          if (state.sortBy === 'size') return (Number(b.fileSizeMB) || 0) - (Number(a.fileSizeMB) || 0);
+          if (state.sortBy === 'newest') return String(b.createdAt).localeCompare(String(a.createdAt));
+          if (Boolean(a.isFeatured) !== Boolean(b.isFeatured)) return a.isFeatured ? -1 : 1;
+          return String(b.createdAt).localeCompare(String(a.createdAt));
+        });
+    }
+
+    function renderStats() {
+      const selfCount = state.items.filter((i) => i.sourceType !== 'youtube' && !i.category.includes('收藏')).length;
+      const favCount = state.items.filter((i) => i.isFavorite || i.category.includes('收藏')).length;
+      $('#stat-total').textContent = state.items.length;
+      $('#stat-categories').textContent = state.categories.length;
+      $('#stat-self').textContent = selfCount;
+      $('#stat-favorites').textContent = favCount;
+      $('#bookmark-count').textContent = state.bookmarks.size;
+    }
+
+    function renderCategoryDropdown() {
+      const menu = $('#category-dropdown-menu');
+      const countMap = {};
+      state.items.forEach((it) => {
+        countMap[it.category] = (countMap[it.category] || 0) + 1;
+      });
+
+      const allCats = [
+        { name: 'ALL', label: '顯示全部', icon: '✨', count: state.items.length },
+        ...state.categories.map((c) => ({
+          name: c.name,
+          label: c.name,
+          icon: c.icon || '🎬',
+          count: countMap[c.name] || 0
+        }))
+      ];
+
+      menu.innerHTML = allCats.map((c) => `
+        <button type="button" class="pill-btn dropdown-item ${state.currentCategory === c.name ? 'active' : ''}" data-cat="${escapeHtml(c.name)}">
+          <span>${escapeHtml(c.icon)} ${escapeHtml(c.label)}</span>
+          <span class="count-pill">${c.count}</span>
+        </button>
+      `).join('');
+
+      const activeObj = allCats.find((c) => c.name === state.currentCategory) || allCats[0];
+      $('#category-dropdown-label').textContent = `篩選分類：${activeObj.label}`;
+
+      menu.querySelectorAll('.dropdown-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.currentCategory = btn.dataset.cat;
+          menu.classList.remove('open');
+          $('#category-dropdown-btn').setAttribute('aria-expanded', 'false');
+          renderGrid();
+          renderCategoryDropdown();
+        });
+      });
+
+      // Populate admin category dropdowns
+      const catOptions = state.categories.map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.icon || '🎬')} ${escapeHtml(c.name)}</option>`).join('');
+      const uploadCat = $('#upload-category');
+      const favCat = $('#fav-category');
+      const prevUploadVal = uploadCat.value;
+      const prevFavVal = favCat.value;
+      uploadCat.innerHTML = catOptions;
+      favCat.innerHTML = catOptions;
+      if (prevUploadVal && state.categories.some((c) => c.name === prevUploadVal)) uploadCat.value = prevUploadVal;
+      const defaultFavName = (state.categories.find((c) => c.name.includes('收藏')) || state.categories[0] || {}).name || '';
+      favCat.value = (prevFavVal && state.categories.some((c) => c.name === prevFavVal)) ? prevFavVal : defaultFavName;
+    }
+
+    function renderGrid() {
+      state.filteredItems = getFilteredItems();
+      const grid = $('#media-grid');
+
+      const summaryParts = [];
+      if (state.currentMode !== 'all') {
+        const modeMap = { self: '自製影音', favorites: '收藏影音', audio: '原創音訊', bookmarks: '我的書籤' };
+        summaryParts.push(`檢視：${modeMap[state.currentMode]}`);
+      }
+      if (state.currentCategory !== 'ALL') summaryParts.push(`分類：${state.currentCategory}`);
+      if (state.searchQuery.trim()) summaryParts.push(`關鍵字：「${state.searchQuery.trim()}」`);
+      $('#filter-summary').innerHTML = `
+        <span>顯示 <strong>${state.filteredItems.length}</strong> / ${state.items.length} 支影音${summaryParts.length ? '（' + escapeHtml(summaryParts.join(' · ')) + '）' : ''}</span>
+        ${summaryParts.length ? '<button type="button" class="pill-btn sm" id="reset-filters-btn">重設篩選</button>' : ''}
+      `;
+      const resetBtn = $('#reset-filters-btn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          state.currentMode = 'all';
+          state.currentCategory = 'ALL';
+          state.searchQuery = '';
+          $('#search-input').value = '';
+          $('#search-clear-btn').classList.remove('visible');
+          syncModeTabUI();
+          renderCategoryDropdown();
+          renderGrid();
+        });
+      }
+
+      if (state.filteredItems.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state glass-container">
+            <h3>目前沒有符合條件的影音</h3>
+            <p>你可以清除篩選條件，或點擊上方「上傳 / 管理」新增自製影音與收藏連結。</p>
+            <button type="button" class="pill-btn accent-solid" id="empty-open-admin">📤 前往新增影音</button>
+          </div>
+        `;
+        $('#empty-open-admin').addEventListener('click', () => openAdminModal('upload'));
+        return;
+      }
+
+      grid.innerHTML = state.filteredItems.map((item, idx) => {
+        const saved = state.bookmarks.has(item.id);
+        const scope = scopeMeta(item.shareScope);
+        const isAudio = item.mediaType === 'audio';
+        const tags = String(item.tags || '').split(/[,，]/).map((t) => t.trim()).filter(Boolean).slice(0, 4);
+        const typeLabel = item.sourceType === 'youtube' ? '▶ YouTube' : (isAudio ? '🎵 音訊' : '🎬 影片');
+        const rightMeta = item.duration || (item.fileSizeMB ? `${item.fileSizeMB} MB` : typeLabel);
+
+        const stageVisual = item.thumbnailUrl
+          ? `<img class="card-thumb" src="${escapeHtml(item.thumbnailUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+             <div class="stage-artwork hidden">${renderFallbackArt(item, isAudio)}</div>`
+          : `<div class="stage-artwork">${renderFallbackArt(item, isAudio)}</div>`;
+
+        return `
+          <article class="media-card glass-container">
+            <div class="card-stage" data-play-index="${idx}" role="button" tabindex="0" aria-label="播放 ${escapeHtml(item.title)}">
+              ${stageVisual}
+              <div class="stage-overlay">
+                <div class="play-ring" aria-hidden="true">${isAudio ? '♫' : '▶'}</div>
+              </div>
+              <div class="stage-top-left">
+                <span class="stage-pill">${escapeHtml(item.category)}</span>
+                ${item.isFavorite ? '<span class="stage-pill fav">⭐ 收藏</span>' : ''}
+                ${item.isFeatured ? '<span class="stage-pill fav">✨ 精選</span>' : ''}
+              </div>
+              <div class="stage-top-right">
+                ${item.shareScope !== 'public' ? `<span class="stage-pill ${scope.cls}">${scope.label}</span>` : ''}
+                <button type="button" class="bookmark-btn ${saved ? 'saved' : ''}" data-bookmark-id="${escapeHtml(item.id)}" title="${saved ? '移出我的書籤' : '加入我的書籤'}" aria-label="書籤">
+                  ${saved ? '♥' : '♡'}
+                </button>
+              </div>
+              <div class="stage-bottom-left">
+                <span class="stage-pill">${typeLabel}</span>
+              </div>
+              <div class="stage-bottom-right">
+                <span class="stage-pill">${escapeHtml(rightMeta)}</span>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <h3 class="card-title">${escapeHtml(item.title)}</h3>
+              <p class="card-desc">${escapeHtml(item.description || '點擊立即開啟劇院播放器觀看完整影音。')}</p>
+              ${tags.length ? `<div class="card-tags">${tags.map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+              <div class="card-actions">
+                <button type="button" class="pill-btn sm primary" data-play-index="${idx}">▶ 立即播放</button>
+                ${item.url ? `<a class="pill-btn sm" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">原檔 ↗</a>` : ''}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Attach listeners
+      grid.querySelectorAll('[data-play-index]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('[data-bookmark-id]')) return;
+          openPlayerModal(Number(el.dataset.playIndex));
+        });
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openPlayerModal(Number(el.dataset.playIndex));
+          }
+        });
+      });
+
+      grid.querySelectorAll('[data-bookmark-id]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleBookmark(btn.dataset.bookmarkId);
+        });
+      });
+    }
+
+    function renderFallbackArt(item, isAudio) {
+      if (isAudio) {
+        return `
+          <div class="audio-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+        `;
+      }
+      return `
+        <div style="font-size:0.78rem; letter-spacing:0.08em; opacity:0.65; text-transform:uppercase;">AI MEDIA STAGE</div>
+      `;
+    }
+
+    function toggleBookmark(id) {
+      if (state.bookmarks.has(id)) {
+        state.bookmarks.delete(id);
+        showToast('已從「我的書籤」移除');
+      } else {
+        state.bookmarks.add(id);
+        showToast('已加入「我的書籤」🔖');
+      }
+      localStorage.setItem(STORAGE_KEYS.BOOKMARKS, JSON.stringify([...state.bookmarks]));
+      renderStats();
+      renderGrid();
+      updatePlayerBookmarkBtn();
+    }
+
+    function syncModeTabUI() {
+      $$('.quick-tabs .pill-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.mode === state.currentMode);
+      });
+    }
+
+    function renderAdminItemsAndFolders() {
+      // Folder quick chips
+      const chipsEl = $('#admin-folder-chips');
+      $('#sync-root-folder-link').href = state.rootFolderUrl || 'https://drive.google.com';
+      chipsEl.innerHTML = state.categories.map((c) => `
+        <a class="pill-btn sm" href="${escapeHtml(c.folderUrl || state.rootFolderUrl)}" target="_blank" rel="noopener">
+          📂 ${escapeHtml(c.icon || '🎬')} ${escapeHtml(c.name)}
+        </a>
+      `).join('');
+
+      // Items management list
+      const listEl = $('#admin-items-list');
+      if (!state.items.length) {
+        listEl.innerHTML = '<div class="info-box">目前清單為空，請上傳檔案、新增收藏或同步 Google Drive。</div>';
+        return;
+      }
+
+      listEl.innerHTML = state.items.map((item) => `
+        <div class="admin-item-row">
+          <div style="flex:1; min-width:200px;">
+            <div style="font-weight:600;">${item.isFavorite ? '⭐ ' : ''}${escapeHtml(item.title)}</div>
+            <div style="font-size:0.78rem; color:var(--color-text-muted);">
+              ${escapeHtml(item.category)} · ${item.sourceType === 'youtube' ? 'YouTube' : (item.sourceType === 'drive' ? 'Google Drive' : '預覽範例')}
+              ${item.fileSizeMB ? ` · ${item.fileSizeMB} MB` : ''}
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <select class="form-select admin-scope-select" data-item-id="${escapeHtml(item.id)}" style="width:auto; padding:0.35rem 0.65rem; font-size:0.8rem;">
+              <option value="public" ${item.shareScope === 'public' ? 'selected' : ''}>🌐 公開</option>
+              <option value="domain" ${item.shareScope === 'domain' ? 'selected' : ''}>🏫 校內限定</option>
+              <option value="private" ${item.shareScope === 'private' ? 'selected' : ''}>🔒 私人</option>
+            </select>
+            <button type="button" class="pill-btn sm admin-fav-toggle" data-item-id="${escapeHtml(item.id)}" title="切換收藏標記">
+              ${item.isFavorite ? '⭐ 已收藏' : '☆ 設收藏'}
+            </button>
+            <button type="button" class="pill-btn sm danger admin-delete-btn" data-item-id="${escapeHtml(item.id)}">🗑 移除</button>
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('.admin-scope-select').forEach((sel) => {
+        sel.addEventListener('change', () => handleAdminQuickUpdate(sel.dataset.itemId, { shareScope: sel.value }));
+      });
+      listEl.querySelectorAll('.admin-fav-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = state.items.find((i) => i.id === btn.dataset.itemId);
+          if (item) handleAdminQuickUpdate(item.id, { isFavorite: !item.isFavorite });
+        });
+      });
+      listEl.querySelectorAll('.admin-delete-btn').forEach((btn) => {
+        btn.addEventListener('click', () => handleAdminDelete(btn.dataset.itemId));
+      });
+    }
+
+    function renderAll() {
+      renderStats();
+      renderCategoryDropdown();
+      renderGrid();
+      renderAdminItemsAndFolders();
+    }
+
+    /* ============================================================
+       Cinema Theater Lightbox Player
+       ============================================================ */
+    function openPlayerModal(index) {
+      const item = state.filteredItems[index];
+      if (!item) return;
+      state.activePlayerIndex = index;
+
+      $('#player-modal-title').textContent = item.title;
+      $('#player-desc').textContent = item.description || '尚無補充簡介。';
+
+      const scope = scopeMeta(item.shareScope);
+      $('#player-badges').innerHTML = `
+        <span class="stage-pill">${escapeHtml(item.category)}</span>
+        <span class="stage-pill ${scope.cls}">${scope.label}</span>
+        ${item.isFavorite ? '<span class="stage-pill fav">⭐ 收藏影音</span>' : ''}
+      `;
+
+      const tags = String(item.tags || '').split(/[,，]/).map((t) => t.trim()).filter(Boolean);
+      $('#player-tags').innerHTML = tags.map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join('');
+
+      const stage = $('#player-stage');
+      const alertBox = $('#player-permission-alert');
+      alertBox.classList.add('hidden');
+
+      const ytId = item.sourceType === 'youtube' ? extractYouTubeId(item.url) : '';
+      const drvId = item.driveFileId || extractDriveId(item.url);
+
+      if (ytId) {
+        stage.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+      } else if (drvId) {
+        stage.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(drvId)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+        alertBox.classList.remove('hidden');
+        $('#player-permission-msg').textContent = item.shareScope === 'domain'
+          ? '🏫 此影音設為大溪國中校內限定（@dsjh.tyc.edu.tw）。若播放器顯示需要權限，請先登入學校帳號或點右側於 Google Drive 開啟。'
+          : '💡 透過學校 Google Drive 串流播放；若網路較慢或瀏覽器封鎖第三方 Cookie，可直接點右側於 Google Drive 新分頁觀看。';
+        $('#player-fallback-open').href = item.url || `https://drive.google.com/file/d/${drvId}/view`;
+      } else if (item.sourceType === 'url' && item.mediaType === 'audio') {
+        stage.innerHTML = `
+          <div class="player-audio-wrap">
+            <div class="audio-bars"><span></span><span></span><span></span><span></span><span></span></div>
+            <div style="font-size:1.1rem; font-weight:700;">${escapeHtml(item.title)}</div>
+            <audio controls autoplay src="${escapeHtml(item.url)}"></audio>
+          </div>
+        `;
+      } else if (item.sourceType === 'url' && item.mediaType === 'video') {
+        stage.innerHTML = `<video controls autoplay playsinline src="${escapeHtml(item.url)}"></video>`;
+      } else {
+        stage.innerHTML = `
+          <div class="player-audio-wrap">
+            <div style="font-size:2.4rem;">${item.mediaType === 'audio' ? '🎵' : '🎬'}</div>
+            <div style="font-size:1.08rem; font-weight:700; max-width:540px;">${escapeHtml(item.title)}</div>
+            <p style="font-size:0.88rem; opacity:0.88; max-width:520px;">
+              ${item.sourceType === 'demo'
+                ? '此卡片為本機預覽範例。完成 GAS 連線並上傳你的自製影片／音檔至 tf51149@dsjh.tyc.edu.tw 雲端資料夾後，這裡會直接呈現高畫質 Google Drive 串流播放器！'
+                : '此外部影音網址不支援站內嵌入，請點擊下方按鈕於新分頁開啟觀看。'}
+            </p>
+          </div>
+        `;
+      }
+
+      const extLink = $('#player-external-link');
+      if (item.url) {
+        extLink.href = item.url;
+        extLink.classList.remove('hidden');
+      } else {
+        extLink.classList.add('hidden');
+      }
+
+      $('#player-prev-btn').disabled = index <= 0;
+      $('#player-next-btn').disabled = index >= state.filteredItems.length - 1;
+      updatePlayerBookmarkBtn();
+      $('#player-modal').classList.add('open');
+    }
+
+    function updatePlayerBookmarkBtn() {
+      const item = state.filteredItems[state.activePlayerIndex];
+      if (!item) return;
+      const saved = state.bookmarks.has(item.id);
+      $('#player-bookmark-btn').textContent = saved ? '♥ 已加入書籤' : '🔖 加入書籤';
+    }
+
+    function closePlayerModal() {
+      $('#player-modal').classList.remove('open');
+      $('#player-stage').innerHTML = ''; // Stop playback cleanly
+    }
+
+    /* ============================================================
+       Admin Studio Logic
+       ============================================================ */
+    function openAdminModal(tab = 'upload') {
+      $('#admin-modal').classList.add('open');
+      switchAdminTab(tab);
+      updateAdminAuthUI();
+      renderAdminItemsAndFolders();
+    }
+
+    function closeAdminModal() {
+      $('#admin-modal').classList.remove('open');
+    }
+
+    function switchAdminTab(tabName) {
+      $$('.admin-tabs .pill-btn').forEach((b) => b.classList.toggle('active', b.dataset.adminTab === tabName));
+      $$('.admin-panel').forEach((p) => p.classList.add('hidden'));
+      $(`#panel-${tabName}`).classList.remove('hidden');
+      $('#admin-auth-bar').classList.toggle('hidden', tabName === 'settings');
+    }
+
+    function updateAdminAuthUI() {
+      const dot = $('#admin-status-dot');
+      const statusEl = $('#admin-auth-status');
+      const loginCtrls = $('#admin-login-controls');
+      const logoutBtn = $('#admin-logout-btn');
+
+      if (state.adminUnlocked) {
+        dot.classList.add('unlocked');
+        statusEl.textContent = state.adminDemoMode
+          ? '🧪 已解鎖本機預覽後台（新增與修改僅暫存於此瀏覽器，連上 GAS 後即會寫入學校雲端）'
+          : `🔓 管理員已驗證（${OWNER_EMAIL} 雲端寫入模式）`;
+        loginCtrls.classList.add('hidden');
+        logoutBtn.classList.remove('hidden');
+      } else {
+        dot.classList.remove('unlocked');
+        statusEl.textContent = state.gasUrl
+          ? '🔒 請輸入 GAS 管理員密鑰（ADMIN_PIN）以解鎖上傳與管理功能'
+          : '🔒 尚未連接 GAS，可點「預覽測試」體驗後台，或至「⚙️ 連線設定」貼上 GAS 網址';
+        loginCtrls.classList.remove('hidden');
+        logoutBtn.classList.add('hidden');
+      }
+    }
+
+    function requireAdminUnlocked() {
+      if (!state.adminUnlocked) {
+        showToast('請先在上方輸入管理員密鑰解鎖後台（或點「預覽測試」）');
+        $('#admin-pin-input').focus();
+        return false;
+      }
+      return true;
+    }
+
+    async function handleAdminLogin() {
+      const pin = $('#admin-pin-input').value.trim();
+      if (!pin) {
+        showToast('請輸入管理員密鑰');
+        return;
+      }
+      if (!state.gasUrl) {
+        showToast('尚未設定 GAS 網址，已為你開啟本機預覽後台');
+        state.adminUnlocked = true;
+        state.adminDemoMode = true;
+        updateAdminAuthUI();
+        return;
+      }
+
+      const btn = $('#admin-login-btn');
+      btn.disabled = true;
+      btn.textContent = '驗證中...';
+      try {
+        const res = await gasPost({ action: 'verifyPin', adminPin: pin });
+        state.adminUnlocked = true;
+        state.adminDemoMode = false;
+        state.adminPin = pin;
+        sessionStorage.setItem('dmx_admin_pin', pin);
+        if (res.catalog) {
+          state.categories = res.catalog.categories || [];
+          state.items = res.catalog.items || [];
+          state.rootFolderUrl = res.catalog.rootFolderUrl || state.rootFolderUrl;
+          renderAll();
+        }
+        updateAdminAuthUI();
+        showToast('🔓 管理員驗證成功，已載入完整清單（含私人草稿）');
+      } catch (err) {
+        showToast('❌ 驗證失敗：' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '解鎖後台';
+      }
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const raw = String(reader.result || '');
+          resolve(raw.includes(',') ? raw.split(',')[1] : raw);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function handleMediaFileSelection(file) {
+      if (!file) return;
+      state.selectedUploadFile = file;
+      const sizeMB = Number((file.size / (1024 * 1024)).toFixed(2));
+      $('#selected-file-info').textContent = `已選擇：${file.name}（${sizeMB} MB）`;
+
+      const titleInput = $('#upload-title');
+      if (!titleInput.value.trim()) {
+        titleInput.value = file.name.replace(/\.[^/.]+$/, '');
+      }
+
+      const isLarge = sizeMB > DIRECT_UPLOAD_LIMIT_MB;
+      $('#large-file-guide').classList.toggle('hidden', !isLarge);
+      $('#upload-submit-btn').disabled = isLarge && !state.adminDemoMode;
+      updateTargetFolderLink();
+    }
+
+    function updateTargetFolderLink() {
+      const catName = $('#upload-category').value;
+      const cat = state.categories.find((c) => c.name === catName);
+      $('#open-target-folder-btn').href = (cat && cat.folderUrl) || state.rootFolderUrl || 'https://drive.google.com';
+    }
+
+    async function handleUploadSubmit(e) {
+      e.preventDefault();
+      if (!requireAdminUnlocked()) return;
+
+      const file = state.selectedUploadFile;
+      const title = $('#upload-title').value.trim();
+      const category = $('#upload-category').value;
+      const shareScope = $('#upload-scope').value;
+      const description = $('#upload-desc').value.trim();
+      const tags = $('#upload-tags').value.trim();
+      const duration = $('#upload-duration').value.trim();
+      const isFavorite = $('#upload-is-fav').checked;
+      const isFeatured = $('#upload-is-featured').checked;
+      const coverFile = $('#upload-cover-input').files[0] || null;
+
+      if (!file && !state.adminDemoMode) {
+        showToast('請先選擇要上傳的影音檔案');
+        return;
+      }
+
+      const btn = $('#upload-submit-btn');
+      btn.disabled = true;
+      btn.textContent = '⏳ 正在上傳至學校雲端空間...';
+
+      try {
+        if (state.adminDemoMode || !state.gasUrl) {
+          const isAudio = file ? /^audio\//.test(file.type) || /\.(mp3|wav|m4a|ogg)$/i.test(file.name) : false;
+          const objectUrl = file ? URL.createObjectURL(file) : '';
+          const coverUrl = coverFile ? URL.createObjectURL(coverFile) : '';
+          const newItem = {
+            id: 'demo_' + Date.now(),
+            title: title || (file ? file.name : '未命名示範影音'),
+            category,
+            mediaType: isAudio ? 'audio' : 'video',
+            sourceType: objectUrl ? 'url' : 'demo',
+            driveFileId: '',
+            url: objectUrl,
+            thumbnailUrl: coverUrl,
+            description,
+            tags: tags || (isAudio ? '原創音檔' : '自製影片'),
+            duration,
+            isFavorite,
+            isFeatured,
+            shareScope,
+            fileSizeMB: file ? Number((file.size / (1024 * 1024)).toFixed(2)) : 0,
+            createdAt: new Date().toISOString()
+          };
+          state.items.unshift(newItem);
+          persistDemoData();
+          renderAll();
+          showToast('✅ 已加入本機預覽清單（連上 GAS 後會正式上傳至學校 Drive）');
+        } else {
+          const fileBase64 = await fileToBase64(file);
+          const payload = {
+            action: 'uploadMedia',
+            adminPin: state.adminPin,
+            title,
+            category,
+            shareScope,
+            description,
+            tags,
+            duration,
+            isFavorite,
+            isFeatured,
+            fileName: file.name,
+            mimeType: file.type,
+            fileBase64
+          };
+          if (coverFile) {
+            payload.coverFileName = coverFile.name;
+            payload.coverMimeType = coverFile.type;
+            payload.coverBase64 = await fileToBase64(coverFile);
+          }
+          const res = await gasPost(payload);
+          state.categories = res.catalog.categories;
+          state.items = res.catalog.items;
+          renderAll();
+          showToast(`🚀 上傳成功！已存入「${category}」資料夾（權限：${scopeMeta(res.item.shareScope).label}）`);
+        }
+
+        $('#upload-form').reset();
+        state.selectedUploadFile = null;
+        $('#selected-file-info').textContent = '≤ 35MB 可直接由網頁上傳至學校 Google Drive；超過 35MB 系統將引導直開分類資料夾高速上傳！';
+        $('#large-file-guide').classList.add('hidden');
+      } catch (err) {
+        showToast('❌ 上傳失敗：' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🚀 上傳至學校雲端空間';
+      }
+    }
+
+    async function handleFavoriteSubmit(e) {
+      e.preventDefault();
+      if (!requireAdminUnlocked()) return;
+
+      const url = $('#fav-url').value.trim();
+      const title = $('#fav-title').value.trim();
+      const category = $('#fav-category').value || '收藏影音';
+      const tags = $('#fav-tags').value.trim() || '精選收藏';
+      const shareScope = $('#fav-scope').value;
+      const description = $('#fav-desc').value.trim();
+      const isFeatured = $('#fav-is-featured').checked;
+
+      const btn = $('#fav-submit-btn');
+      btn.disabled = true;
+      btn.textContent = '儲存中...';
+
+      try {
+        if (state.adminDemoMode || !state.gasUrl) {
+          const parsed = parseUrlMetadata(url);
+          state.items.unshift({
+            id: 'fav_' + Date.now(),
+            title,
+            category,
+            mediaType: parsed.mediaType,
+            sourceType: parsed.sourceType,
+            driveFileId: parsed.driveFileId,
+            url,
+            thumbnailUrl: parsed.thumbnailUrl,
+            description,
+            tags,
+            duration: parsed.sourceType === 'youtube' ? 'YouTube' : '',
+            isFavorite: true,
+            isFeatured,
+            shareScope,
+            fileSizeMB: 0,
+            createdAt: new Date().toISOString()
+          });
+          persistDemoData();
+          renderAll();
+          showToast('⭐ 已加入收藏影音（本機預覽模式）');
+        } else {
+          const res = await gasPost({
+            action: 'addFavorite',
+            adminPin: state.adminPin,
+            url,
+            title,
+            category,
+            tags,
+            shareScope,
+            description,
+            isFeatured
+          });
+          state.categories = res.catalog.categories;
+          state.items = res.catalog.items;
+          renderAll();
+          showToast('⭐ 已寫入學校雲端「收藏影音」！');
+        }
+
+        $('#favorite-form').reset();
+        $('#fav-preview-wrap').classList.add('hidden');
+      } catch (err) {
+        showToast('❌ 加入收藏失敗：' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⭐ 加入收藏影音';
+      }
+    }
+
+    async function handleDriveSync() {
+      if (!requireAdminUnlocked()) return;
+      if (state.adminDemoMode || !state.gasUrl) {
+        showToast('請先至「⚙️ 連線設定」綁定 tf51149@dsjh.tyc.edu.tw 的 GAS 網址即可執行雲端掃描同步！');
+        return;
+      }
+      const btn = $('#run-sync-btn');
+      btn.disabled = true;
+      btn.textContent = '⏳ 掃描雲端硬碟中...';
+      try {
+        const res = await gasPost({ action: 'syncDrive', adminPin: state.adminPin });
+        state.categories = res.catalog.categories;
+        state.items = res.catalog.items;
+        renderAll();
+        showToast(`🔄 同步完成！新增 ${res.sync.addedCount} 支、更新 ${res.sync.updatedCount} 支、新分類 ${res.sync.newCategoriesCount} 個`);
+      } catch (err) {
+        showToast('❌ 同步失敗：' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔄 立即掃描同步 Drive';
+      }
+    }
+
+    async function handleCreateCategory() {
+      if (!requireAdminUnlocked()) return;
+      const name = $('#new-cat-name').value.trim();
+      const icon = $('#new-cat-icon').value.trim() || '🎬';
+      if (!name) {
+        showToast('請輸入新分類名稱');
+        return;
+      }
+      try {
+        if (state.adminDemoMode || !state.gasUrl) {
+          if (state.categories.some((c) => c.name === name)) {
+            showToast('此分類已存在');
+            return;
+          }
+          state.categories.push({ name, icon, folderId: '', folderUrl: 'https://drive.google.com', description: '', isCollection: name.includes('收藏') });
+          persistDemoData();
+          renderAll();
+          showToast(`✅ 已新增分類「${name}」（預覽模式）`);
+        } else {
+          const res = await gasPost({ action: 'createCategory', adminPin: state.adminPin, name, icon });
+          state.categories = res.catalog.categories;
+          state.items = res.catalog.items;
+          renderAll();
+          showToast(`✅ 已在學校 Drive 建立資料夾與分類「${name}」！`);
+        }
+        $('#new-cat-name').value = '';
+      } catch (err) {
+        showToast('❌ 建立分類失敗：' + err.message);
+      }
+    }
+
+    async function handleAdminQuickUpdate(id, patch) {
+      if (!requireAdminUnlocked()) return;
+      try {
+        if (state.adminDemoMode || !state.gasUrl) {
+          const item = state.items.find((i) => i.id === id);
+          if (item) Object.assign(item, patch);
+          persistDemoData();
+          renderAll();
+          showToast('✅ 已更新設定（預覽模式）');
+        } else {
+          const res = await gasPost({ action: 'updateItem', adminPin: state.adminPin, id, ...patch });
+          state.categories = res.catalog.categories;
+          state.items = res.catalog.items;
+          renderAll();
+          showToast('✅ 已同步更新雲端資料與檔案權限！');
+        }
+      } catch (err) {
+        showToast('❌ 更新失敗：' + err.message);
+        renderAdminItemsAndFolders();
+      }
+    }
+
+    async function handleAdminDelete(id) {
+      if (!requireAdminUnlocked()) return;
+      const item = state.items.find((i) => i.id === id);
+      if (!item) return;
+      const ok = confirm(`確定要從影音基地移除「${item.title}」嗎？\n（預設僅移除清單紀錄，Google Drive 原檔仍會保留）`);
+      if (!ok) return;
+
+      try {
+        if (state.adminDemoMode || !state.gasUrl) {
+          state.items = state.items.filter((i) => i.id !== id);
+          persistDemoData();
+          renderAll();
+          showToast('🗑 已從預覽清單移除');
+        } else {
+          const res = await gasPost({ action: 'deleteItem', adminPin: state.adminPin, id, alsoTrashDriveFile: false });
+          state.categories = res.catalog.categories;
+          state.items = res.catalog.items;
+          renderAll();
+          showToast('🗑 已從清單移除');
+        }
+      } catch (err) {
+        showToast('❌ 移除失敗：' + err.message);
+      }
+    }
+
+    async function testAndSaveGasUrl() {
+      const url = $('#gas-url-input').value.trim();
+      if (!url) {
+        localStorage.removeItem(STORAGE_KEYS.GAS_URL);
+        state.gasUrl = '';
+        await loadCatalog();
+        return;
+      }
+
+      const report = $('#health-report-box');
+      report.innerHTML = '⏳ 正在測試與學校 GAS 後端的連線與權限狀態...';
+
+      try {
+        const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}action=health`);
+        const health = await res.json();
+        if (!health.ok) throw new Error(health.error || '健康檢查未通過');
+
+        localStorage.setItem(STORAGE_KEYS.GAS_URL, url);
+        state.gasUrl = url;
+        state.adminUnlocked = false;
+        state.adminDemoMode = false;
+
+        report.innerHTML = `
+          <strong>✅ 連線成功！學校雲端健康報告</strong>
+          <ul style="margin:8px 0 0 18px; line-height:1.7;">
+            <li>執行帳號：<strong>${escapeHtml(health.effectiveAccount)}</strong></li>
+            <li>初始化狀態：${health.initialized ? '✅ 已建立雲端資料夾與試算表' : '⚠️ 尚未執行 initialSetup()'}</li>
+            <li>學校網域偵測權限：<strong>${health.detectedMaxScope === 'public' ? '🌐 支援公開外連與校內限定' : '🏫 僅限校內網域分享'}</strong></li>
+            <li>管理員密鑰安全：${health.usingDefaultPin ? '⚠️ 仍為初始預設密碼，強烈建議前往 GAS 指令碼屬性修改！' : '🔒 已自訂管理員密鑰'}</li>
+          </ul>
+          <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+            ${health.rootFolderUrl ? `<a class="pill-btn sm" href="${escapeHtml(health.rootFolderUrl)}" target="_blank" rel="noopener">📂 開啟雲端資料夾</a>` : ''}
+            ${health.sheetUrl ? `<a class="pill-btn sm" href="${escapeHtml(health.sheetUrl)}" target="_blank" rel="noopener">📊 開啟資料庫試算表</a>` : ''}
+          </div>
+        `;
+        await loadCatalog();
+      } catch (err) {
+        report.innerHTML = `
+          <strong>❌ 無法連線至 GAS 網址</strong>
+          <p style="margin-top:6px;">錯誤訊息：${escapeHtml(err.message)}</p>
+          <p style="margin-top:4px; font-size:0.82rem;">請確認：1. 網址結尾是 <code>/exec</code>；2. 部署時「誰可以存取」已選「任何人」（若學校鎖定僅限校內，瀏覽器需先登入 <code>${OWNER_EMAIL}</code>）。</p>
+        `;
+      }
+    }
+
+    /* ============================================================
+       Bind All Events
+       ============================================================ */
+    function bindEvents() {
+      // Avatar fallback
+      $('#brand-avatar').addEventListener('error', (e) => {
+        e.target.src = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#B76E79"/><stop offset="100%" stop-color="#4E2C5B"/></linearGradient></defs><circle cx="70" cy="70" r="70" fill="url(#g)"/><polygon points="56,44 102,70 56,96" fill="#fff"/></svg>'
+        );
+      });
+
+      // Copy email
+      $('#copy-email-btn').addEventListener('click', () => {
+        navigator.clipboard?.writeText(OWNER_EMAIL);
+        showToast(`已複製帳號信箱：${OWNER_EMAIL}`);
+      });
+
+      // Quick nav buttons
+      const jumpToFavorites = () => {
+        state.currentMode = 'favorites';
+        state.currentCategory = 'ALL';
+        syncModeTabUI();
+        renderCategoryDropdown();
+        renderGrid();
+        $('#catalog').scrollIntoView({ behavior: 'smooth' });
+      };
+      $('#open-favorites-nav').addEventListener('click', jumpToFavorites);
+      $('#hero-fav-btn').addEventListener('click', jumpToFavorites);
+      $('#hero-upload-btn').addEventListener('click', () => openAdminModal('upload'));
+      $('#open-admin-btn').addEventListener('click', () => openAdminModal('upload'));
+      $('#quick-connect-btn').addEventListener('click', () => openAdminModal('settings'));
+      $('#quick-refresh-btn').addEventListener('click', () => loadCatalog());
+
+      // Mode tabs
+      $$('.quick-tabs .pill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.currentMode = btn.dataset.mode;
+          syncModeTabUI();
+          renderGrid();
+        });
+      });
+
+      // Dropdown toggle
+      $('#category-dropdown-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const menu = $('#category-dropdown-menu');
+        const open = menu.classList.toggle('open');
+        $('#category-dropdown-btn').setAttribute('aria-expanded', String(open));
+      });
+      document.addEventListener('click', () => {
+        $('#category-dropdown-menu').classList.remove('open');
+        $('#category-dropdown-btn').setAttribute('aria-expanded', 'false');
+      });
+
+      // Search & sort
+      $('#search-input').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        $('#search-clear-btn').classList.toggle('visible', Boolean(state.searchQuery));
+        renderGrid();
+      });
+      $('#search-clear-btn').addEventListener('click', () => {
+        state.searchQuery = '';
+        $('#search-input').value = '';
+        $('#search-clear-btn').classList.remove('visible');
+        renderGrid();
+      });
+      $('#sort-select').addEventListener('change', (e) => {
+        state.sortBy = e.target.value;
+        renderGrid();
+      });
+
+      // Player modal events
+      $('#close-player-btn').addEventListener('click', closePlayerModal);
+      $('#player-modal').addEventListener('click', (e) => {
+        if (e.target === $('#player-modal')) closePlayerModal();
+      });
+      $('#player-prev-btn').addEventListener('click', () => {
+        if (state.activePlayerIndex > 0) openPlayerModal(state.activePlayerIndex - 1);
+      });
+      $('#player-next-btn').addEventListener('click', () => {
+        if (state.activePlayerIndex < state.filteredItems.length - 1) openPlayerModal(state.activePlayerIndex + 1);
+      });
+      $('#player-bookmark-btn').addEventListener('click', () => {
+        const item = state.filteredItems[state.activePlayerIndex];
+        if (item) toggleBookmark(item.id);
+      });
+      $('#player-copy-link-btn').addEventListener('click', () => {
+        const item = state.filteredItems[state.activePlayerIndex];
+        const link = (item && item.url) || window.location.href;
+        navigator.clipboard?.writeText(link);
+        showToast('已複製影音連結 🔗');
+      });
+
+      // Admin modal events
+      $('#close-admin-btn').addEventListener('click', closeAdminModal);
+      $('#admin-modal').addEventListener('click', (e) => {
+        if (e.target === $('#admin-modal')) closeAdminModal();
+      });
+      $$('.admin-tabs .pill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchAdminTab(btn.dataset.adminTab));
+      });
+      $('#admin-login-btn').addEventListener('click', handleAdminLogin);
+      $('#admin-pin-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleAdminLogin();
+      });
+      $('#admin-demo-unlock-btn').addEventListener('click', () => {
+        state.adminUnlocked = true;
+        state.adminDemoMode = true;
+        updateAdminAuthUI();
+        showToast('🧪 已開啟本機後台體驗模式');
+      });
+      $('#admin-logout-btn').addEventListener('click', () => {
+        state.adminUnlocked = false;
+        state.adminDemoMode = false;
+        state.adminPin = '';
+        sessionStorage.removeItem('dmx_admin_pin');
+        updateAdminAuthUI();
+        showToast('🔒 已鎖定管理後台');
+      });
+
+      // Dropzone & Upload Form
+      const dz = $('#media-dropzone');
+      const fileInput = $('#media-file-input');
+      dz.addEventListener('click', () => fileInput.click());
+      dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+      dz.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dz.classList.remove('dragover');
+        if (e.dataTransfer.files[0]) handleMediaFileSelection(e.dataTransfer.files[0]);
+      });
+      fileInput.addEventListener('change', (e) => handleMediaFileSelection(e.target.files[0]));
+      $('#upload-category').addEventListener('change', updateTargetFolderLink);
+      $('#upload-form').addEventListener('submit', handleUploadSubmit);
+      $('#large-file-sync-btn').addEventListener('click', handleDriveSync);
+
+      // Favorite URL Live Preview & Submit
+      $('#fav-url').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        const wrap = $('#fav-preview-wrap');
+        if (!val) { wrap.classList.add('hidden'); return; }
+        const parsed = parseUrlMetadata(val);
+        if (parsed.thumbnailUrl) {
+          $('#fav-preview-img').src = parsed.thumbnailUrl;
+          $('#fav-preview-source').textContent = parsed.label;
+          wrap.classList.remove('hidden');
+        } else {
+          wrap.classList.add('hidden');
+        }
+      });
+      $('#favorite-form').addEventListener('submit', handleFavoriteSubmit);
+
+      // Sync, Category, Settings
+      $('#run-sync-btn').addEventListener('click', handleDriveSync);
+      $('#create-cat-btn').addEventListener('click', handleCreateCategory);
+      $('#save-gas-url-btn').addEventListener('click', testAndSaveGasUrl);
+      $('#clear-gas-url-btn').addEventListener('click', () => {
+        $('#gas-url-input').value = '';
+        testAndSaveGasUrl();
+      });
+
+      // Escape key closes modals
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closePlayerModal();
+          closeAdminModal();
+        }
+      });
+    }
+
+    /* ============================================================
+       Bootstrap
+       ============================================================ */
+    initTheme();
+    initParticles();
+    bindEvents();
+    loadCatalog(true);
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# 排除後端程式碼與內部部署指引，僅公開靜態前端頁面
+gas/
+DEPLOY_GUIDE.md
+.DS_Store
+Thumbs.db
