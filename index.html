@@ -2053,7 +2053,7 @@
       const text = $('#connection-text');
       if (connected) {
         badge.className = 'status-badge live';
-        badge.textContent = state.proxyUrl ? '⚡ 雲端＋原生串流 v2.1' : '☁️ 學校雲端已連線';
+        badge.textContent = state.proxyUrl ? '⚡ 雲端＋原生串流 v2.2' : '☁️ 學校雲端已連線';
         const scopeHint = state.detectedMaxScope === 'domain'
           ? '（學校網域目前設定為校內帳號可看）'
           : (state.proxyUrl ? '（已啟用 Cloudflare 原生高畫質秒播）' : '（支援公開連結與校內限定雙軌權限）');
@@ -2392,16 +2392,17 @@
 
       if (engine === 'proxy' && canUseProxy) {
         const typeParam = item.mediaType === 'audio' ? 'audio' : 'video';
-        const proxySrc = `${state.proxyUrl.replace(/\/$/, '')}/?id=${encodeURIComponent(drvId)}&type=${typeParam}`;
+        // 加上一次性防快取參數，避免 Chrome 一般視窗重用殘缺的 206 磁碟快取
+        const proxySrc = `${state.proxyUrl.replace(/\/$/, '')}/?id=${encodeURIComponent(drvId)}&type=${typeParam}&cb=${Date.now()}`;
         switchBtn.textContent = '☁️ 切換 Drive 內嵌';
-        msgEl.textContent = '⚡ Cloudflare 原生高速串流模式（免第三方 Cookie、原畫質支援進度條拖拉與倍速播放）。';
+        msgEl.textContent = '⚡ Cloudflare 原生高速串流模式 v2.2（免第三方 Cookie、原畫質支援進度條拖拉與倍速播放）。';
 
         if (item.mediaType === 'audio') {
           stage.innerHTML = `
             <div class="player-audio-wrap">
               <div class="audio-bars"><span></span><span></span><span></span><span></span><span></span></div>
               <div style="font-size:1.1rem; font-weight:700;">${escapeHtml(item.title)}</div>
-              <audio id="active-native-media" controls autoplay preload="metadata" src="${proxySrc}"></audio>
+              <audio id="active-native-media" controls autoplay preload="auto" src="${proxySrc}"></audio>
             </div>
           `;
         } else {
@@ -2409,7 +2410,7 @@
           stage.innerHTML = `
             <div class="player-loading-overlay" id="player-loading-overlay">
               <div class="spinner-ring"></div>
-              <div>⏳ 正在從學校雲端緩衝高畫質串流（大檔約需 2～3 秒）...</div>
+              <div id="player-loading-text">⏳ 正在從學校雲端緩衝高畫質串流（大檔約需 2～3 秒）...</div>
             </div>
             <video id="active-native-media" controls autoplay playsinline preload="auto" ${posterAttr} src="${proxySrc}"></video>
           `;
@@ -2423,12 +2424,25 @@
           mediaEl.addEventListener('canplay', hideLoader);
           mediaEl.addEventListener('playing', hideLoader);
           mediaEl.addEventListener('waiting', showLoader);
-          mediaEl.addEventListener('error', () => {
+          mediaEl.addEventListener('error', async () => {
             hideLoader();
-            if (state.activeDriveEngine === 'proxy') {
-              showToast('串流代理暫時無法讀取此檔，已自動切換回 Google Drive 內嵌播放器');
-              renderDrivePlayerStage(item, drvId, 'embed');
+            const errCode = mediaEl.error ? mediaEl.error.code : 0;
+            const errMap = {
+              1: 'MEDIA_ERR_ABORTED (被瀏覽器或擴充功能中止連線)',
+              2: 'MEDIA_ERR_NETWORK (網路／串流中斷)',
+              3: 'MEDIA_ERR_DECODE (瀏覽器解碼器無法解碼)',
+              4: 'MEDIA_ERR_SRC_NOT_SUPPORTED (來源遭攔截或格式不支援)'
+            };
+            let healthNote = '檢查中...';
+            try {
+              const hr = await fetch(`${state.proxyUrl.replace(/\/$/, '')}/health?cb=${Date.now()}`);
+              healthNote = hr.ok ? '代理伺服器可連通 (HTTP 200)' : `代理回傳 HTTP ${hr.status}`;
+            } catch (e) {
+              healthNote = `代理遭瀏覽器／外掛阻擋 (${e.message})`;
             }
+            // 不再自動跳掉，改顯示明確診斷讓使用者一眼看出是外掛攔截還是網路問題
+            msgEl.textContent = `⚠️ 原生播放失敗：${errMap[errCode] || ('未知錯誤 ' + errCode)}｜${healthNote}。若是 Chrome 一般視窗限定（無痕可播），通常是下載器／廣告阻擋擴充功能攔截了 MP4 串流；可先停用擴充功能或點右側按鈕改用 Google Drive 開啟。`;
+            showToast('⚠️ 偵測到播放器錯誤，已保留診斷訊息於下方');
           }, { once: true });
         }
         return;
