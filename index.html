@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>大貿險家 AI影音基地｜自製影音與收藏分類館</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='32' fill='%23B76E79'/><polygon points='25,18 48,32 25,46' fill='%23fff'/></svg>" />
   <meta name="description" content="大貿險家 AI影音基地：串聯學校無限雲端空間，整合自製 AI MV、雙人饒舌對決、教學影片、原創配樂與收藏影音分類播放。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -926,6 +927,40 @@
       display: block;
       object-fit: contain;
       background: #0c0610;
+    }
+
+    .player-loading-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(12, 6, 16, 0.72);
+      color: #ffffff;
+      font-size: 0.92rem;
+      pointer-events: none;
+      z-index: 3;
+      transition: opacity 0.25s ease;
+    }
+
+    .player-loading-overlay.hidden {
+      opacity: 0;
+      display: none !important;
+    }
+
+    .spinner-ring {
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      border-top-color: var(--color-accent);
+      border-radius: 50%;
+      animation: spinRing 0.85s linear infinite;
+    }
+
+    @keyframes spinRing {
+      to { transform: rotate(360deg); }
     }
 
     .player-audio-wrap {
@@ -2371,12 +2406,25 @@
           `;
         } else {
           const posterAttr = item.thumbnailUrl ? `poster="${escapeHtml(item.thumbnailUrl)}"` : '';
-          stage.innerHTML = `<video id="active-native-media" controls autoplay playsinline preload="metadata" ${posterAttr} src="${proxySrc}"></video>`;
+          stage.innerHTML = `
+            <div class="player-loading-overlay" id="player-loading-overlay">
+              <div class="spinner-ring"></div>
+              <div>⏳ 正在從學校雲端緩衝高畫質串流（大檔約需 2～3 秒）...</div>
+            </div>
+            <video id="active-native-media" controls autoplay playsinline preload="auto" ${posterAttr} src="${proxySrc}"></video>
+          `;
         }
 
         const mediaEl = $('#active-native-media');
+        const loaderEl = $('#player-loading-overlay');
+        const hideLoader = () => { if (loaderEl) loaderEl.classList.add('hidden'); };
+        const showLoader = () => { if (loaderEl) loaderEl.classList.remove('hidden'); };
         if (mediaEl) {
+          mediaEl.addEventListener('canplay', hideLoader);
+          mediaEl.addEventListener('playing', hideLoader);
+          mediaEl.addEventListener('waiting', showLoader);
           mediaEl.addEventListener('error', () => {
+            hideLoader();
             if (state.activeDriveEngine === 'proxy') {
               showToast('串流代理暫時無法讀取此檔，已自動切換回 Google Drive 內嵌播放器');
               renderDrivePlayerStage(item, drvId, 'embed');
