@@ -1356,7 +1356,10 @@
 
       <div class="permission-alert hidden" id="player-permission-alert">
         <span id="player-permission-msg"></span>
-        <a id="player-fallback-open" class="pill-btn sm" href="#" target="_blank" rel="noopener">前往原檔開啟 ↗</a>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="pill-btn sm" id="player-reload-iframe-btn">🔄 重新載入播放器</button>
+          <a id="player-fallback-open" class="pill-btn sm" href="#" target="_blank" rel="noopener">前往原檔開啟 ↗</a>
+        </div>
       </div>
 
       <div class="player-meta">
@@ -1923,6 +1926,16 @@
       return data;
     }
 
+    function deduplicateItems(items) {
+      const seen = new Set();
+      return (items || []).filter((it) => {
+        const key = it.driveFileId ? `drv:${it.driveFileId}` : `id:${it.id}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+    }
+
     async function loadCatalog(silent = false) {
       $('#gas-url-input').value = state.gasUrl;
 
@@ -1946,7 +1959,7 @@
 
         state.isLiveCloud = true;
         state.categories = data.categories || [];
-        state.items = data.items || [];
+        state.items = deduplicateItems(data.items || []);
         state.rootFolderUrl = data.rootFolderUrl || 'https://drive.google.com';
         state.detectedMaxScope = data.detectedMaxScope || 'public';
         updateConnectionBanner(true);
@@ -2328,11 +2341,18 @@
       if (ytId) {
         stage.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(ytId)}?autoplay=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
       } else if (drvId) {
-        stage.innerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(drvId)}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+        const previewUrl = `https://drive.google.com/file/d/${encodeURIComponent(drvId)}/preview`;
+        stage.innerHTML = `<iframe id="active-drive-iframe" src="${previewUrl}" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
         alertBox.classList.remove('hidden');
-        $('#player-permission-msg').textContent = item.shareScope === 'domain'
-          ? '🏫 此影音設為大溪國中校內限定（@dsjh.tyc.edu.tw）。若播放器顯示需要權限，請先登入學校帳號或點右側於 Google Drive 開啟。'
-          : '💡 透過學校 Google Drive 串流播放；若網路較慢或瀏覽器封鎖第三方 Cookie，可直接點右側於 Google Drive 新分頁觀看。';
+        const createdMs = item.createdAt ? Date.parse(item.createdAt) : 0;
+        const isFreshUpload = createdMs && (Date.now() - createdMs < 5 * 60 * 1000);
+        if (item.shareScope === 'domain') {
+          $('#player-permission-msg').textContent = '🏫 此影音設為大溪國中校內限定（@dsjh.tyc.edu.tw）。若播放器顯示需要權限，請先登入學校帳號或點右側前往原檔開啟。';
+        } else if (isFreshUpload) {
+          $('#player-permission-msg').textContent = '⏳ 剛上傳的大檔影片 Google Drive 約需 1～3 分鐘雲端轉檔；若顯示處理中請稍候按「重新載入播放器」，或點右側直接於 Drive 開啟。';
+        } else {
+          $('#player-permission-msg').textContent = '💡 透過學校 Google Drive 串流播放；若遇到剛轉檔中、多帳號衝突或第三方 Cookie 受限，請按「重新載入」或點右側前往原檔觀看。';
+        }
         $('#player-fallback-open').href = item.url || `https://drive.google.com/file/d/${drvId}/view`;
       } else if (item.sourceType === 'url' && item.mediaType === 'audio') {
         stage.innerHTML = `
@@ -2462,7 +2482,7 @@
         sessionStorage.setItem('dmx_admin_pin', pin);
         if (res.catalog) {
           state.categories = res.catalog.categories || [];
-          state.items = res.catalog.items || [];
+          state.items = deduplicateItems(res.catalog.items || []);
           state.rootFolderUrl = res.catalog.rootFolderUrl || state.rootFolderUrl;
           renderAll();
         }
@@ -2586,7 +2606,7 @@
           }
           const res = await gasPost(payload);
           state.categories = res.catalog.categories;
-          state.items = res.catalog.items;
+          state.items = deduplicateItems(res.catalog.items);
           renderAll();
           showToast(`🚀 上傳成功！已存入「${category}」資料夾（權限：${scopeMeta(res.item.shareScope).label}）`);
         }
@@ -2656,7 +2676,7 @@
             isFeatured
           });
           state.categories = res.catalog.categories;
-          state.items = res.catalog.items;
+          state.items = deduplicateItems(res.catalog.items);
           renderAll();
           showToast('⭐ 已寫入學校雲端「收藏影音」！');
         }
@@ -2671,26 +2691,39 @@
       }
     }
 
-    async function handleDriveSync() {
+    let isSyncingDrive = false;
+    async function handleDriveSync(fromLargeFileBtn = false) {
+      if (isSyncingDrive) return;
       if (!requireAdminUnlocked()) return;
       if (state.adminDemoMode || !state.gasUrl) {
         showToast('請先至「⚙️ 連線設定」綁定 tf51149@dsjh.tyc.edu.tw 的 GAS 網址即可執行雲端掃描同步！');
         return;
       }
-      const btn = $('#run-sync-btn');
-      btn.disabled = true;
-      btn.textContent = '⏳ 掃描雲端硬碟中...';
+      isSyncingDrive = true;
+      const syncBtn = $('#run-sync-btn');
+      const largeBtn = $('#large-file-sync-btn');
+      syncBtn.disabled = true;
+      largeBtn.disabled = true;
+      syncBtn.textContent = '⏳ 掃描雲端硬碟中...';
+      largeBtn.textContent = '⏳ 正在同步雲端大檔...';
       try {
         const res = await gasPost({ action: 'syncDrive', adminPin: state.adminPin });
         state.categories = res.catalog.categories;
-        state.items = res.catalog.items;
+        state.items = deduplicateItems(res.catalog.items);
         renderAll();
         showToast(`🔄 同步完成！新增 ${res.sync.addedCount} 支、更新 ${res.sync.updatedCount} 支、新分類 ${res.sync.newCategoriesCount} 個`);
+        if (fromLargeFileBtn && (res.sync.addedCount > 0 || state.items.length > 0)) {
+          closeAdminModal();
+          $('#catalog').scrollIntoView({ behavior: 'smooth' });
+        }
       } catch (err) {
         showToast('❌ 同步失敗：' + err.message);
       } finally {
-        btn.disabled = false;
-        btn.textContent = '🔄 立即掃描同步 Drive';
+        isSyncingDrive = false;
+        syncBtn.disabled = false;
+        largeBtn.disabled = false;
+        syncBtn.textContent = '🔄 立即掃描同步 Drive';
+        largeBtn.textContent = '🔄 傳完點我一鍵同步';
       }
     }
 
@@ -2903,6 +2936,14 @@
         const item = state.filteredItems[state.activePlayerIndex];
         if (item) toggleBookmark(item.id);
       });
+      $('#player-reload-iframe-btn').addEventListener('click', () => {
+        const iframe = $('#active-drive-iframe');
+        if (iframe) {
+          const base = iframe.src.split('?')[0];
+          iframe.src = `${base}?t=${Date.now()}`;
+          showToast('🔄 已重新載入 Google Drive 播放器');
+        }
+      });
       $('#player-copy-link-btn').addEventListener('click', () => {
         const item = state.filteredItems[state.activePlayerIndex];
         const link = (item && item.url) || window.location.href;
@@ -2951,7 +2992,7 @@
       fileInput.addEventListener('change', (e) => handleMediaFileSelection(e.target.files[0]));
       $('#upload-category').addEventListener('change', updateTargetFolderLink);
       $('#upload-form').addEventListener('submit', handleUploadSubmit);
-      $('#large-file-sync-btn').addEventListener('click', handleDriveSync);
+      $('#large-file-sync-btn').addEventListener('click', () => handleDriveSync(true));
 
       // Favorite URL Live Preview & Submit
       $('#fav-url').addEventListener('input', (e) => {
@@ -2970,7 +3011,7 @@
       $('#favorite-form').addEventListener('submit', handleFavoriteSubmit);
 
       // Sync, Category, Settings
-      $('#run-sync-btn').addEventListener('click', handleDriveSync);
+      $('#run-sync-btn').addEventListener('click', () => handleDriveSync(false));
       $('#create-cat-btn').addEventListener('click', handleCreateCategory);
       $('#save-gas-url-btn').addEventListener('click', testAndSaveGasUrl);
       $('#clear-gas-url-btn').addEventListener('click', () => {
