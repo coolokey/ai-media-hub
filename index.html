@@ -1486,6 +1486,70 @@
       margin-top: 10px;
     }
 
+    /* Category Manager & Drag Reorder */
+    .cat-mgr-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .cat-mgr-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--color-chip-bg);
+      border: 1px solid var(--color-input-border);
+      transition: border-color 0.2s ease, opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .cat-mgr-row.dragging {
+      opacity: 0.45;
+      border-color: var(--color-accent);
+      transform: scale(0.99);
+    }
+
+    .cat-mgr-row.drag-over {
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 2px var(--color-accent-soft);
+    }
+
+    .cat-mgr-row.is-hidden {
+      opacity: 0.58;
+    }
+
+    .cat-drag-handle {
+      cursor: grab;
+      user-select: none;
+      font-size: 1rem;
+      color: var(--color-text-muted);
+      padding: 0 4px;
+    }
+
+    .cat-drag-handle:active {
+      cursor: grabbing;
+    }
+
+    .dropdown-divider {
+      height: 1px;
+      background: var(--color-input-border);
+      margin: 4px 6px;
+    }
+
+    .dropdown-manage-btn {
+      width: 100%;
+      justify-content: center;
+      font-size: 0.8rem;
+      color: var(--color-accent);
+      border-style: dashed;
+    }
+
     /* Toast */
     .toast-stack {
       position: fixed;
@@ -1793,9 +1857,15 @@
               </div>
             </div>
 
-            <div>
-              <label class="form-label" for="player-title-input">影片顯示標題</label>
-              <input type="text" id="player-title-input" class="form-input" style="margin-top:4px;" placeholder="輸入要顯示在卡片上的標題..." />
+            <div class="form-grid">
+              <div>
+                <label class="form-label" for="player-title-input">影片顯示標題</label>
+                <input type="text" id="player-title-input" class="form-input" style="margin-top:4px;" placeholder="輸入要顯示在卡片上的標題..." />
+              </div>
+              <div>
+                <label class="form-label" for="player-category-select">所屬分類（可直接重新歸類）</label>
+                <select id="player-category-select" class="form-select" style="margin-top:4px;"></select>
+              </div>
             </div>
 
             <div>
@@ -1887,6 +1957,7 @@
       <div class="admin-tabs">
         <button type="button" class="pill-btn sm active" data-admin-tab="upload">📤 上傳自製影音</button>
         <button type="button" class="pill-btn sm" data-admin-tab="favorite">⭐ 新增收藏影音</button>
+        <button type="button" class="pill-btn sm" data-admin-tab="categories">🗂️ 分類調整</button>
         <button type="button" class="pill-btn sm" data-admin-tab="sync">☁️ 同步與權限管理</button>
         <button type="button" class="pill-btn sm" data-admin-tab="settings">⚙️ 連線設定</button>
       </div>
@@ -2076,7 +2147,37 @@
         </form>
       </div>
 
-      <!-- Tab 3: Drive Sync, Categories & Permission Audit -->
+      <!-- Tab 3: Category Manager & Customization -->
+      <div class="admin-panel hidden" id="panel-categories">
+        <div class="info-box" style="margin-bottom:14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <div>
+              <strong>🗂️ 篩選分類調整（拖曳或點 ▲▼ 排序、改圖示、改顯示名稱、隱藏／顯示）</strong>
+              <p style="font-size:0.82rem; margin-top:2px;">底層仍綁定原 Google Drive 資料夾名稱，調整顯示名稱或順序<strong>不會影響現有影片與同步</strong>；隱藏的分類僅會從首頁下拉選單暫時收起。</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="pill-btn sm" id="reset-cat-prefs-btn">↺ 恢復預設</button>
+              <button type="button" class="pill-btn sm accent-solid" id="save-cat-layout-btn">💾 儲存分類調整</button>
+            </div>
+          </div>
+          <div class="cat-mgr-list" id="cat-manager-list"></div>
+          <p style="font-size:0.78rem; color:var(--color-text-muted); margin-top:8px;" id="cat-save-hint">
+            提示：調整會立即儲存在目前瀏覽器並同步嘗試寫入雲端試算表；若尚未更新 Apps Script 的 <code>Code.gs</code>，將僅保留在本機瀏覽器生效。
+          </p>
+        </div>
+
+        <!-- Quick Create Category (Synced with Drive) -->
+        <div class="info-box">
+          <strong>➕ 新增分類（同步建立 Google Drive 子資料夾）</strong>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <input type="text" id="new-cat-icon" class="form-input" value="🎬" style="width:62px; text-align:center;" autocomplete="off" data-lpignore="true" aria-label="分類圖示" />
+            <input type="text" id="new-cat-name" class="form-input" placeholder="輸入新分類名稱（例如：社團活動紀錄）" style="flex:1; min-width:180px;" autocomplete="off" data-lpignore="true" />
+            <button type="button" class="pill-btn sm accent-solid" id="create-cat-btn">建立分類</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 4: Drive Sync, Items & Permission Audit -->
       <div class="admin-panel hidden" id="panel-sync">
         <div class="info-box" style="margin-bottom:14px;">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
@@ -2092,19 +2193,9 @@
           <div class="folder-chips" id="admin-folder-chips"></div>
         </div>
 
-        <!-- Quick Create Category -->
-        <div class="info-box" style="margin-bottom:14px;">
-          <strong>➕ 新增分類（同步建立 Google Drive 子資料夾）</strong>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-            <input type="text" id="new-cat-icon" class="form-input" value="🎬" style="width:62px; text-align:center;" aria-label="分類圖示" />
-            <input type="text" id="new-cat-name" class="form-input" placeholder="輸入新分類名稱（例如：社團活動紀錄）" style="flex:1; min-width:180px;" />
-            <button type="button" class="pill-btn sm accent-solid" id="create-cat-btn">建立分類</button>
-          </div>
-        </div>
-
-        <!-- Manage Items & Permissions -->
+        <!-- Manage Items, Categories & Permissions -->
         <div>
-          <strong style="font-size:0.92rem;">🛡️ 現有影音與權限管理（可即時切換公開／校內限定／私人或移除）</strong>
+          <strong style="font-size:0.92rem;">🛡️ 現有影音分類與權限管理（可即時更換所屬分類、切換權限或移除）</strong>
           <div class="admin-list-table" id="admin-items-list"></div>
         </div>
       </div>
@@ -2162,6 +2253,7 @@
       GAS_URL: 'dmx_media_gas_url',
       PROXY_URL: 'dmx_media_proxy_url',
       BOOKMARKS: 'dmx_media_bookmarks',
+      CAT_PREFS: 'dmx_media_cat_prefs_v1',
       DEMO_ITEMS: 'dmx_media_demo_items_v1',
       DEMO_CATS: 'dmx_media_demo_cats_v1'
     };
@@ -2298,8 +2390,14 @@
       activeBlobAbort: null,
       activeBlobObjectUrl: '',
       deepLinkHandled: false,
-      reviewDraft: { title: '', thumbnailUrl: '', progress: 80, hasProgress: false, todos: [], cleanDesc: '', editorOpen: false },
+      reviewDraft: { title: '', category: '', thumbnailUrl: '', progress: 80, hasProgress: false, todos: [], cleanDesc: '', editorOpen: false },
       coverCrop: { canvas: null, mode: 'blurfit', posX: 50, posY: 20, zoom: 1 },
+      catPrefs: (() => {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.CAT_PREFS) || 'null') || {}; }
+        catch (e) { return {}; }
+      })(),
+      catDraft: [],
+      dragCatIdx: -1,
       selectedUploadFile: null
     };
 
@@ -2983,6 +3081,38 @@
       $('#bookmark-count').textContent = state.bookmarks.size;
     }
 
+    /* ============================================================
+       Category Preferences & Ordering Helpers
+       ============================================================ */
+    function getOrderedCategories() {
+      const prefs = state.catPrefs || {};
+      const orderList = Array.isArray(prefs.order) ? prefs.order : [];
+      const overrides = (prefs.overrides && typeof prefs.overrides === 'object') ? prefs.overrides : {};
+
+      const merged = state.categories.map((c, rawIdx) => {
+        const key = String(c.name || '').trim();
+        const ov = overrides[key] || {};
+        const orderPos = orderList.indexOf(key);
+        return {
+          ...c,
+          name: key,
+          displayName: String(ov.displayName || c.displayName || key).trim() || key,
+          icon: String(ov.icon || c.icon || '🎬').trim() || '🎬',
+          description: ov.description !== undefined ? String(ov.description) : String(c.description || ''),
+          hidden: ov.hidden !== undefined ? Boolean(ov.hidden) : Boolean(c.hidden),
+          _sortIdx: orderPos !== -1 ? orderPos : (1000 + rawIdx)
+        };
+      });
+
+      merged.sort((a, b) => a._sortIdx - b._sortIdx);
+      return merged;
+    }
+
+    function getCategoryDisplayMeta(catKey) {
+      const list = getOrderedCategories();
+      return list.find((c) => c.name === catKey) || { name: catKey, displayName: catKey, icon: '🎬', hidden: false };
+    }
+
     function renderCategoryDropdown() {
       const menu = $('#category-dropdown-menu');
       const countMap = {};
@@ -2990,11 +3120,14 @@
         countMap[it.category] = (countMap[it.category] || 0) + 1;
       });
 
+      const ordered = getOrderedCategories();
+      const visibleCats = ordered.filter((c) => !c.hidden || state.currentCategory === c.name);
+
       const allCats = [
         { name: 'ALL', label: '顯示全部', icon: '✨', count: state.items.length },
-        ...state.categories.map((c) => ({
+        ...visibleCats.map((c) => ({
           name: c.name,
-          label: c.name,
+          label: c.displayName,
           icon: c.icon || '🎬',
           count: countMap[c.name] || 0
         }))
@@ -3005,7 +3138,10 @@
           <span>${escapeHtml(c.icon)} ${escapeHtml(c.label)}</span>
           <span class="count-pill">${c.count}</span>
         </button>
-      `).join('');
+      `).join('') + `
+        <div class="dropdown-divider"></div>
+        <button type="button" class="pill-btn sm dropdown-manage-btn" id="open-cat-manager-from-dd">⚙️ 調整分類與順序</button>
+      `;
 
       const activeObj = allCats.find((c) => c.name === state.currentCategory) || allCats[0];
       $('#category-dropdown-label').textContent = `篩選分類：${activeObj.label}`;
@@ -3020,17 +3156,217 @@
         });
       });
 
-      // Populate admin category dropdowns
-      const catOptions = state.categories.map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.icon || '🎬')} ${escapeHtml(c.name)}</option>`).join('');
+      const mgrBtn = $('#open-cat-manager-from-dd');
+      if (mgrBtn) {
+        mgrBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          menu.classList.remove('open');
+          $('#category-dropdown-btn').setAttribute('aria-expanded', 'false');
+          openAdminModal('categories');
+        });
+      }
+
+      // Populate admin & player category dropdowns in the new customized order & labels
+      const catOptions = ordered.map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.icon || '🎬')} ${escapeHtml(c.displayName)}</option>`).join('');
       const uploadCat = $('#upload-category');
       const favCat = $('#fav-category');
+      const playerCat = $('#player-category-select');
       const prevUploadVal = uploadCat.value;
       const prevFavVal = favCat.value;
       uploadCat.innerHTML = catOptions;
       favCat.innerHTML = catOptions;
-      if (prevUploadVal && state.categories.some((c) => c.name === prevUploadVal)) uploadCat.value = prevUploadVal;
-      const defaultFavName = (state.categories.find((c) => c.name.includes('收藏')) || state.categories[0] || {}).name || '';
-      favCat.value = (prevFavVal && state.categories.some((c) => c.name === prevFavVal)) ? prevFavVal : defaultFavName;
+      if (playerCat) {
+        const prevPlayerVal = state.reviewDraft.category || playerCat.value;
+        playerCat.innerHTML = catOptions;
+        if (prevPlayerVal && ordered.some((c) => c.name === prevPlayerVal)) {
+          playerCat.value = prevPlayerVal;
+        }
+      }
+      if (prevUploadVal && ordered.some((c) => c.name === prevUploadVal)) uploadCat.value = prevUploadVal;
+      const defaultFavName = (ordered.find((c) => c.name.includes('收藏')) || ordered[0] || {}).name || '';
+      favCat.value = (prevFavVal && ordered.some((c) => c.name === prevFavVal)) ? prevFavVal : defaultFavName;
+    }
+
+    function initCategoryDraft() {
+      state.catDraft = getOrderedCategories().map((c) => ({
+        name: c.name,
+        displayName: c.displayName,
+        icon: c.icon,
+        description: c.description,
+        hidden: Boolean(c.hidden),
+        folderId: c.folderId || '',
+        folderUrl: c.folderUrl || state.rootFolderUrl
+      }));
+    }
+
+    function renderCategoryManagerList() {
+      const listEl = $('#cat-manager-list');
+      if (!listEl) return;
+      if (!state.catDraft.length) initCategoryDraft();
+
+      const countMap = {};
+      state.items.forEach((it) => { countMap[it.category] = (countMap[it.category] || 0) + 1; });
+
+      listEl.innerHTML = state.catDraft.map((c, idx) => `
+        <div class="cat-mgr-row ${c.hidden ? 'is-hidden' : ''}" draggable="true" data-cat-idx="${idx}">
+          <span class="cat-drag-handle" title="拖曳調整順序">⠿</span>
+          <div style="display:flex; flex-direction:column; gap:2px;">
+            <button type="button" class="pill-btn sm cat-move-up" data-cat-idx="${idx}" ${idx === 0 ? 'disabled' : ''} style="padding:1px 7px; font-size:0.72rem;" title="上移">▲</button>
+            <button type="button" class="pill-btn sm cat-move-down" data-cat-idx="${idx}" ${idx === state.catDraft.length - 1 ? 'disabled' : ''} style="padding:1px 7px; font-size:0.72rem;" title="下移">▼</button>
+          </div>
+          <input type="text" class="form-input cat-icon-input" data-cat-idx="${idx}" value="${escapeHtml(c.icon)}" style="width:52px; text-align:center; padding:0.4rem;" autocomplete="off" data-lpignore="true" title="分類圖示 Emoji" />
+          <div style="flex:1; min-width:160px; display:flex; flex-direction:column; gap:3px;">
+            <input type="text" class="form-input cat-label-input" data-cat-idx="${idx}" value="${escapeHtml(c.displayName)}" style="padding:0.4rem 0.7rem; font-size:0.88rem;" autocomplete="off" data-lpignore="true" placeholder="顯示名稱..." />
+            <span style="font-size:0.72rem; color:var(--color-text-muted);">資料夾鍵：${escapeHtml(c.name)} · 共 ${countMap[c.name] || 0} 支影音</span>
+          </div>
+          <button type="button" class="pill-btn sm cat-toggle-hide" data-cat-idx="${idx}" title="在首頁篩選下拉選單顯示或隱藏">
+            ${c.hidden ? '🙈 已隱藏' : '👁 顯示中'}
+          </button>
+        </div>
+      `).join('');
+
+      // Sync inline edits
+      listEl.querySelectorAll('.cat-icon-input').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          const i = Number(inp.dataset.catIdx);
+          if (state.catDraft[i]) state.catDraft[i].icon = inp.value;
+        });
+      });
+      listEl.querySelectorAll('.cat-label-input').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          const i = Number(inp.dataset.catIdx);
+          if (state.catDraft[i]) state.catDraft[i].displayName = inp.value;
+        });
+      });
+
+      // Up/Down buttons
+      listEl.querySelectorAll('.cat-move-up').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.catIdx);
+          if (i <= 0) return;
+          const [moved] = state.catDraft.splice(i, 1);
+          state.catDraft.splice(i - 1, 0, moved);
+          renderCategoryManagerList();
+        });
+      });
+      listEl.querySelectorAll('.cat-move-down').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.catIdx);
+          if (i >= state.catDraft.length - 1) return;
+          const [moved] = state.catDraft.splice(i, 1);
+          state.catDraft.splice(i + 1, 0, moved);
+          renderCategoryManagerList();
+        });
+      });
+
+      // Hide/Show toggle
+      listEl.querySelectorAll('.cat-toggle-hide').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.catIdx);
+          if (!state.catDraft[i]) return;
+          state.catDraft[i].hidden = !state.catDraft[i].hidden;
+          renderCategoryManagerList();
+        });
+      });
+
+      // Drag-and-drop reorder
+      listEl.querySelectorAll('.cat-mgr-row').forEach((row) => {
+        row.addEventListener('dragstart', () => {
+          state.dragCatIdx = Number(row.dataset.catIdx);
+          row.classList.add('dragging');
+        });
+        row.addEventListener('dragend', () => {
+          state.dragCatIdx = -1;
+          row.classList.remove('dragging');
+          listEl.querySelectorAll('.cat-mgr-row').forEach((r) => r.classList.remove('drag-over'));
+        });
+        row.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          row.classList.add('drag-over');
+        });
+        row.addEventListener('dragleave', () => {
+          row.classList.remove('drag-over');
+        });
+        row.addEventListener('drop', (e) => {
+          e.preventDefault();
+          row.classList.remove('drag-over');
+          const targetIdx = Number(row.dataset.catIdx);
+          if (state.dragCatIdx < 0 || state.dragCatIdx === targetIdx) return;
+          const [moved] = state.catDraft.splice(state.dragCatIdx, 1);
+          state.catDraft.splice(targetIdx, 0, moved);
+          state.dragCatIdx = -1;
+          renderCategoryManagerList();
+        });
+      });
+    }
+
+    async function saveCategoryLayout() {
+      const btn = $('#save-cat-layout-btn');
+      const hint = $('#cat-save-hint');
+      const order = state.catDraft.map((c) => c.name);
+      const overrides = {};
+      state.catDraft.forEach((c) => {
+        overrides[c.name] = {
+          displayName: String(c.displayName || c.name).trim() || c.name,
+          icon: String(c.icon || '🎬').trim() || '🎬',
+          description: String(c.description || ''),
+          hidden: Boolean(c.hidden)
+        };
+      });
+
+      // 1. 立即儲存至本機瀏覽器並刷新全站介面
+      state.catPrefs = { order, overrides };
+      localStorage.setItem(STORAGE_KEYS.CAT_PREFS, JSON.stringify(state.catPrefs));
+      if (state.currentCategory !== 'ALL') {
+        const curMeta = getCategoryDisplayMeta(state.currentCategory);
+        if (curMeta && curMeta.hidden) state.currentCategory = 'ALL';
+      }
+      renderAll();
+
+      // 2. 若已解鎖雲端管理模式，嘗試同步至 GAS saveCategoryLayout（若尚未部署新版 Code.gs 則優雅降級）
+      if (state.adminUnlocked && !state.adminDemoMode && state.gasUrl) {
+        btn.disabled = true;
+        btn.textContent = '⏳ 同步中...';
+        try {
+          const layoutPayload = state.catDraft.map((c, idx) => ({
+            name: c.name,
+            displayName: overrides[c.name].displayName,
+            icon: overrides[c.name].icon,
+            description: overrides[c.name].description,
+            hidden: overrides[c.name].hidden,
+            sortOrder: idx + 1
+          }));
+          const res = await gasPost({ action: 'saveCategoryLayout', adminPin: state.adminPin, categories: layoutPayload });
+          if (res.catalog && res.catalog.categories) {
+            state.categories = res.catalog.categories;
+            renderAll();
+          }
+          if (hint) hint.innerHTML = '✅ 已同步儲存分類順序、圖示與顯示狀態至 <strong>學校雲端試算表</strong>（所有裝置與訪客都會套用）！';
+          showToast('💾 分類調整已同步儲存至雲端！');
+        } catch (err) {
+          if (String(err.message || '').includes('未知的操作指令')) {
+            if (hint) hint.innerHTML = '✅ 分類調整已立即生效於 <strong>目前瀏覽器</strong>（若想同步到所有訪客手機／電腦，將最新版 <code>gas/Code.gs</code> 貼回 Apps Script 更新部署即可）。';
+            showToast('✅ 已儲存於目前瀏覽器（更新 GAS 後可全裝置同步）');
+          } else {
+            showToast('⚠️ 本機已套用，但雲端同步失敗：' + err.message);
+          }
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '💾 儲存分類調整';
+        }
+      } else {
+        if (hint) hint.innerHTML = '✅ 已套用於目前瀏覽器！解鎖管理員密鑰後再按儲存即可同步到雲端。';
+        showToast('✅ 已套用新的分類順序與名稱！');
+      }
+    }
+
+    function resetCategoryPrefs() {
+      state.catPrefs = {};
+      localStorage.removeItem(STORAGE_KEYS.CAT_PREFS);
+      initCategoryDraft();
+      renderCategoryManagerList();
+      renderAll();
+      showToast('↺ 已恢復預設分類順序與顯示狀態');
     }
 
     function renderGrid() {
@@ -3042,7 +3378,10 @@
         const modeMap = { self: '自製影音', wip: '待改進 / 製作中', favorites: '收藏影音', audio: '原創音訊', bookmarks: '我的書籤' };
         summaryParts.push(`檢視：${modeMap[state.currentMode]}`);
       }
-      if (state.currentCategory !== 'ALL') summaryParts.push(`分類：${state.currentCategory}`);
+      if (state.currentCategory !== 'ALL') {
+        const cm = getCategoryDisplayMeta(state.currentCategory);
+        summaryParts.push(`分類：${cm.displayName}`);
+      }
       if (state.searchQuery.trim()) summaryParts.push(`關鍵字：「${state.searchQuery.trim()}」`);
       $('#filter-summary').innerHTML = `
         <span>顯示 <strong>${state.filteredItems.length}</strong> / ${state.items.length} 支影音${summaryParts.length ? '（' + escapeHtml(summaryParts.join(' · ')) + '）' : ''}</span>
@@ -3132,7 +3471,7 @@
                 <div class="play-ring" aria-hidden="true">${isAudio ? '♫' : '▶'}</div>
               </div>
               <div class="stage-top-left">
-                <span class="stage-pill">${escapeHtml(item.category)}</span>
+                <span class="stage-pill">${escapeHtml(getCategoryDisplayMeta(item.category).displayName)}</span>
                 ${item.isFavorite ? '<span class="stage-pill fav">⭐ 收藏</span>' : ''}
                 ${item.isFeatured ? '<span class="stage-pill fav">✨ 精選</span>' : ''}
               </div>
@@ -3233,11 +3572,12 @@
 
     function renderAdminItemsAndFolders() {
       // Folder quick chips
+      const orderedCats = getOrderedCategories();
       const chipsEl = $('#admin-folder-chips');
       $('#sync-root-folder-link').href = state.rootFolderUrl || 'https://drive.google.com';
-      chipsEl.innerHTML = state.categories.map((c) => `
+      chipsEl.innerHTML = orderedCats.map((c) => `
         <a class="pill-btn sm" href="${escapeHtml(c.folderUrl || state.rootFolderUrl)}" target="_blank" rel="noopener">
-          📂 ${escapeHtml(c.icon || '🎬')} ${escapeHtml(c.name)}
+          📂 ${escapeHtml(c.icon || '🎬')} ${escapeHtml(c.displayName)}
         </a>
       `).join('');
 
@@ -3252,17 +3592,21 @@
         const pm = parseProductionMeta(item.description);
         const sm = getProgressStageMeta(pm.progress);
         const pendingCnt = pm.todos.filter((t) => !t.done).length;
+        const catOpts = orderedCats.map((c) => `<option value="${escapeHtml(c.name)}" ${c.name === item.category ? 'selected' : ''}>${escapeHtml(c.icon)} ${escapeHtml(c.displayName)}</option>`).join('');
         return `
         <div class="admin-item-row">
           <div style="flex:1; min-width:200px;">
             <div style="font-weight:600;">${item.isFavorite ? '⭐ ' : ''}${escapeHtml(item.title)}</div>
             <div style="font-size:0.78rem; color:var(--color-text-muted);">
-              ${escapeHtml(item.category)} · ${sm.hasValue ? sm.label : '未標進度'}${pendingCnt ? ` · 待改進 ${pendingCnt} 項` : ''}
+              ${escapeHtml(getCategoryDisplayMeta(item.category).displayName)} · ${sm.hasValue ? sm.label : '未標進度'}${pendingCnt ? ` · 待改進 ${pendingCnt} 項` : ''}
               ${item.fileSizeMB ? ` · ${item.fileSizeMB} MB` : ''}
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <button type="button" class="pill-btn sm admin-open-review" data-item-id="${escapeHtml(item.id)}">✏️ 封面/進度</button>
+            <select class="form-select admin-cat-select" data-item-id="${escapeHtml(item.id)}" style="width:auto; padding:0.35rem 0.65rem; font-size:0.8rem;" title="變更所屬分類">
+              ${catOpts}
+            </select>
             <select class="form-select admin-scope-select" data-item-id="${escapeHtml(item.id)}" style="width:auto; padding:0.35rem 0.65rem; font-size:0.8rem;">
               <option value="public" ${item.shareScope === 'public' ? 'selected' : ''}>🌐 公開</option>
               <option value="domain" ${item.shareScope === 'domain' ? 'selected' : ''}>🏫 校內限定</option>
@@ -3276,6 +3620,10 @@
         </div>
       `;
       }).join('');
+
+      listEl.querySelectorAll('.admin-cat-select').forEach((sel) => {
+        sel.addEventListener('change', () => handleAdminQuickUpdate(sel.dataset.itemId, { category: sel.value }));
+      });
 
       listEl.querySelectorAll('.admin-open-review').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -3616,6 +3964,7 @@
       const parsed = parseProductionMeta(item.description);
       state.reviewDraft = {
         title: String(item.title || ''),
+        category: String(item.category || ''),
         thumbnailUrl: String(item.thumbnailUrl || ''),
         hasProgress: parsed.progress !== null,
         progress: parsed.progress !== null ? parsed.progress : 80,
@@ -3758,6 +4107,10 @@
           if (document.activeElement !== $('#player-title-input')) {
             $('#player-title-input').value = draft.title;
           }
+          const catSel = $('#player-category-select');
+          if (catSel && document.activeElement !== catSel && draft.category) {
+            catSel.value = draft.category;
+          }
           if (document.activeElement !== $('#player-clean-desc-input')) {
             $('#player-clean-desc-input').value = draft.cleanDesc;
           }
@@ -3788,6 +4141,8 @@
         }
         const titleInputVal = $('#player-title-input').value.trim();
         if (titleInputVal) draft.title = titleInputVal;
+        const catSelVal = $('#player-category-select')?.value;
+        if (catSelVal) draft.category = catSelVal;
         draft.cleanDesc = $('#player-clean-desc-input').value.trim();
         draft.hasProgress = true;
       }
@@ -3809,10 +4164,12 @@
           const target = state.items.find((i) => i.id === item.id);
           if (target) {
             target.title = draft.title || target.title;
+            target.category = draft.category || target.category;
             target.thumbnailUrl = draft.thumbnailUrl;
             target.description = newFullDesc;
           }
           item.title = draft.title || item.title;
+          item.category = draft.category || item.category;
           item.thumbnailUrl = draft.thumbnailUrl;
           item.description = newFullDesc;
           persistDemoData();
@@ -3822,6 +4179,7 @@
             adminPin: state.adminPin,
             id: item.id,
             title: draft.title || item.title,
+            category: draft.category || item.category,
             thumbnailUrl: draft.thumbnailUrl,
             description: newFullDesc
           });
@@ -3980,6 +4338,10 @@
       $$('.admin-panel').forEach((p) => p.classList.add('hidden'));
       $(`#panel-${tabName}`).classList.remove('hidden');
       $('#admin-auth-bar').classList.toggle('hidden', tabName === 'settings');
+      if (tabName === 'categories') {
+        initCategoryDraft();
+        renderCategoryManagerList();
+      }
     }
 
     function updateAdminAuthUI() {
@@ -4317,6 +4679,8 @@
           showToast(`✅ 已在學校 Drive 建立資料夾與分類「${name}」！`);
         }
         $('#new-cat-name').value = '';
+        initCategoryDraft();
+        renderCategoryManagerList();
       } catch (err) {
         showToast('❌ 建立分類失敗：' + err.message);
       }
@@ -4888,7 +5252,9 @@
       });
       $('#favorite-form').addEventListener('submit', handleFavoriteSubmit);
 
-      // Sync, Category, Settings
+      // Sync, Category Manager, Settings
+      $('#save-cat-layout-btn').addEventListener('click', saveCategoryLayout);
+      $('#reset-cat-prefs-btn').addEventListener('click', resetCategoryPrefs);
       $('#run-sync-btn').addEventListener('click', () => handleDriveSync(false));
       $('#create-cat-btn').addEventListener('click', handleCreateCategory);
       $('#save-gas-url-btn').addEventListener('click', testAndSaveGasUrl);
