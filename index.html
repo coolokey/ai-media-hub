@@ -823,6 +823,204 @@
       gap: 6px;
     }
 
+    /* Production Progress & Public Evolution Log (Card & Player) */
+    .prod-card-box {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--color-chip-bg);
+      border: 1px solid var(--color-input-border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .prod-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .prod-stage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+
+    .prod-stage-badge.done {
+      background: rgba(27, 138, 90, 0.16);
+      color: var(--color-success);
+      border: 1px solid var(--color-success);
+    }
+
+    .prod-stage-badge.wip {
+      background: rgba(255, 196, 0, 0.18);
+      color: var(--color-warn);
+      border: 1px solid var(--color-warn);
+    }
+
+    .prod-stage-badge.early {
+      background: var(--color-accent-soft);
+      color: var(--color-accent);
+      border: 1px solid var(--color-accent);
+    }
+
+    .prod-bar-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(128, 128, 128, 0.2);
+      overflow: hidden;
+    }
+
+    .prod-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--color-accent), #f59e0b);
+      transition: width 0.35s ease;
+    }
+
+    .prod-bar-fill.done {
+      background: linear-gradient(90deg, #10b981, #34d399);
+    }
+
+    .prod-todo-preview {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.78rem;
+      color: var(--color-text-secondary);
+      padding-top: 2px;
+    }
+
+    .prod-todo-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+      line-height: 1.35;
+    }
+
+    .prod-todo-line.is-done {
+      opacity: 0.62;
+      text-decoration: line-through;
+    }
+
+    /* Player Evolution & Live Review Panel */
+    .review-panel {
+      margin-top: 14px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: var(--color-chip-bg);
+      border: 1px solid var(--color-input-border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .review-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .review-todo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .review-todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--color-input-bg);
+      border: 1px solid var(--color-input-border);
+      font-size: 0.88rem;
+    }
+
+    .review-todo-item.is-done .todo-text-span {
+      text-decoration: line-through;
+      opacity: 0.62;
+    }
+
+    .review-todo-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .ts-jump-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--color-accent);
+      color: var(--color-accent-ink);
+      font-family: "Poppins", monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .ts-jump-pill:hover {
+      transform: scale(1.06);
+    }
+
+    .review-editor-drawer {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--color-input-bg);
+      border: 1px dashed var(--color-accent);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-preset-row,
+    .quick-tag-stickers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--color-accent);
+      cursor: pointer;
+    }
+
+    .range-val-badge {
+      font-family: "Poppins", sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      min-width: 52px;
+      text-align: right;
+      color: var(--color-accent);
+    }
+
     .tag-chip {
       font-size: 0.74rem;
       padding: 2px 9px;
@@ -1367,6 +1565,7 @@
         <div class="quick-tabs" role="tablist" aria-label="快速篩選">
           <button type="button" class="pill-btn sm active" data-mode="all">全部影音</button>
           <button type="button" class="pill-btn sm" data-mode="self">🎬 自製影音</button>
+          <button type="button" class="pill-btn sm" data-mode="wip">🔧 待改進 / 製作中</button>
           <button type="button" class="pill-btn sm" data-mode="favorites">⭐ 收藏影音</button>
           <button type="button" class="pill-btn sm" data-mode="audio">🎵 原創音訊</button>
           <button type="button" class="pill-btn sm" data-mode="bookmarks">🔖 我的書籤 (<span id="bookmark-count">0</span>)</button>
@@ -1402,6 +1601,8 @@
           <select id="sort-select" class="sort-select" aria-label="排序方式">
             <option value="featured">排序：精選 / 最新</option>
             <option value="newest">排序：最新上架</option>
+            <option value="wip_first">排序：待改進 / 未完稿優先</option>
+            <option value="progress_desc">排序：完成度（高 → 低）</option>
             <option value="title">排序：名稱 A → Z</option>
             <option value="size">排序：檔案容量</option>
           </select>
@@ -1450,6 +1651,81 @@
       <div class="player-meta">
         <p class="player-desc" id="player-desc"></p>
         <div class="card-tags" id="player-tags"></div>
+
+        <!-- ==================== Public Evolution Log & Live Review Panel ==================== -->
+        <div class="review-panel" id="player-review-panel">
+          <div class="review-panel-header">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <strong style="font-size:0.96rem;">📊 製作完成度與待改進日誌</strong>
+              <span class="prod-stage-badge early" id="player-prod-badge">未標註</span>
+            </div>
+            <button type="button" class="pill-btn sm" id="toggle-review-editor-btn">✏️ 審片標記 / 更新進度</button>
+          </div>
+
+          <div class="prod-bar-track" id="player-prod-bar-wrap">
+            <div class="prod-bar-fill" id="player-prod-bar-fill" style="width:0%"></div>
+          </div>
+
+          <!-- Public To-Do List (clicking timestamp jumps video!) -->
+          <div class="review-todo-list" id="player-todo-list"></div>
+
+          <!-- Inline Admin Unlock Mini-Bar (shown only if trying to edit while locked) -->
+          <div class="info-box hidden" id="player-inline-unlock-box">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <span style="font-size:0.84rem;">🔒 請輸入管理員密鑰以邊看邊新增待改進事項與儲存完成度：</span>
+              <form autocomplete="off" onsubmit="return false;" style="display:flex; gap:6px; align-items:center; position:relative;">
+                <input type="text" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; left:-9999px;" />
+                <input type="password" id="player-inline-pin" autocomplete="current-password" class="form-input" placeholder="管理員密鑰" style="width:150px; padding:0.38rem 0.75rem;" />
+                <button type="button" class="pill-btn sm accent-solid" id="player-inline-unlock-btn">解鎖審片</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Live Review Editor Drawer (Admin Only) -->
+          <div class="review-editor-drawer hidden" id="player-review-editor">
+            <div>
+              <div class="form-label" style="margin-bottom:6px;">調整製作完成度（拉動滑桿或點選階段快捷鈕）</div>
+              <div class="range-row">
+                <input type="range" id="player-progress-range" min="0" max="100" step="5" value="80" />
+                <span class="range-val-badge" id="player-progress-val">80%</span>
+              </div>
+              <div class="stage-preset-row" style="margin-top:8px;">
+                <button type="button" class="pill-btn sm" data-player-preset="25">25% 🧪 分鏡試拍</button>
+                <button type="button" class="pill-btn sm" data-player-preset="50">50% ✂️ 初剪對嘴</button>
+                <button type="button" class="pill-btn sm" data-player-preset="75">75% 🔧 畫面精修</button>
+                <button type="button" class="pill-btn sm" data-player-preset="90">90% 🎵 字幕混音</button>
+                <button type="button" class="pill-btn sm" data-player-preset="100">100% ✅ 已完稿</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="form-label" style="margin-bottom:6px;">新增待改進事項（可自動帶入目前播放秒數，之後點秒數即可跳轉！）</div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                <button type="button" class="pill-btn sm primary" id="insert-current-ts-btn">⏱ 帶入目前秒數</button>
+                <input type="text" id="new-review-todo-input" class="form-input" placeholder="例如：0:14 男主角嘴型微調、第 3 鏡手部重拍..." style="flex:1; min-width:210px;" />
+                <button type="button" class="pill-btn sm accent-solid" id="add-review-todo-btn">＋ 加入清單</button>
+              </div>
+              <div class="quick-tag-stickers">
+                <button type="button" class="pill-btn sm" data-todo-sticker="對嘴嘴型微調">＋ 對嘴微調</button>
+                <button type="button" class="pill-btn sm" data-todo-sticker="手部/穿幫鏡頭重拍">＋ 穿幫/手糊重拍</button>
+                <button type="button" class="pill-btn sm" data-todo-sticker="遠景臉部精修與放大">＋ 臉部精修放大</button>
+                <button type="button" class="pill-btn sm" data-todo-sticker="補疊放大後中文字幕">＋ 補疊中文字幕</button>
+                <button type="button" class="pill-btn sm" data-todo-sticker="原曲音軌與音量平衡">＋ 音軌/音量平衡</button>
+                <button type="button" class="pill-btn sm" data-todo-sticker="鏡頭銜接與轉場微調">＋ 轉場微調</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label" for="player-clean-desc-input">補充影片簡介（公開顯示）</label>
+              <textarea id="player-clean-desc-input" class="form-textarea" style="min-height:60px; margin-top:4px;" placeholder="輸入這支作品的創作背景、使用工具或教學亮點..."></textarea>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="pill-btn sm" id="cancel-review-editor-btn">收合編輯區</button>
+              <button type="button" class="pill-btn sm accent-solid" id="save-review-cloud-btn">💾 儲存完成度與待改進至雲端</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="player-footer">
@@ -1557,6 +1833,41 @@
           <div class="form-field full">
             <label class="form-label" for="upload-desc">影音簡介 / 製作筆記</label>
             <textarea id="upload-desc" class="form-textarea" placeholder="說明這支影片的亮點、使用工具（如 Colab G4 + MiniMax-H3、Flow Music）或教學重點..."></textarea>
+          </div>
+
+          <!-- Production Completion & To-Do List on Upload -->
+          <div class="form-field full info-box">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <label class="form-label" for="upload-progress-range" style="margin:0;">📊 製作完成度（公開展示創作進度）</label>
+              <label style="font-size:0.82rem; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                <input type="checkbox" id="upload-enable-progress" checked /> 標註此片完成度
+              </label>
+            </div>
+            <div id="upload-progress-controls">
+              <div class="range-row">
+                <input type="range" id="upload-progress-range" min="0" max="100" step="5" value="80" />
+                <span class="range-val-badge" id="upload-progress-val">80%</span>
+              </div>
+              <div class="stage-preset-row" style="margin-top:8px;">
+                <button type="button" class="pill-btn sm" data-upload-preset="25">25% 🧪 分鏡試拍</button>
+                <button type="button" class="pill-btn sm" data-upload-preset="50">50% ✂️ 初剪對嘴</button>
+                <button type="button" class="pill-btn sm" data-upload-preset="75">75% 🔧 畫面精修</button>
+                <button type="button" class="pill-btn sm" data-upload-preset="90">90% 🎵 字幕混音</button>
+                <button type="button" class="pill-btn sm" data-upload-preset="100">100% ✅ 已完稿</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-field full">
+            <label class="form-label" for="upload-todos">📝 待改進事項（每行一項，可寫秒數如 0:14 對嘴微調；上架後也可邊看影片邊點秒數新增！）</label>
+            <textarea id="upload-todos" class="form-textarea" placeholder="例如：&#10;0:14 男主角對嘴嘴型微調&#10;0:32 手部穿幫鏡頭改 14 步重拍&#10;放大後補疊中文字幕"></textarea>
+            <div class="quick-tag-stickers" style="margin-top:6px;">
+              <button type="button" class="pill-btn sm" data-upload-sticker="對嘴嘴型微調">＋ 對嘴微調</button>
+              <button type="button" class="pill-btn sm" data-upload-sticker="手部/穿幫鏡頭重拍">＋ 穿幫/手糊重拍</button>
+              <button type="button" class="pill-btn sm" data-upload-sticker="遠景臉部精修與放大">＋ 臉部精修放大</button>
+              <button type="button" class="pill-btn sm" data-upload-sticker="補疊放大後中文字幕">＋ 補疊中文字幕</button>
+              <button type="button" class="pill-btn sm" data-upload-sticker="原曲音軌與音量平衡">＋ 音軌/音量平衡</button>
+            </div>
           </div>
 
           <div class="form-field">
@@ -1751,7 +2062,7 @@
         driveFileId: '',
         url: '',
         thumbnailUrl: '',
-        description: '結合 Google Colab G4 + MiniMax-H3 雲端生成與原曲對嘴疊軌流程的自製 MV 展示卡片。連上學校 Google Drive 後會自動抓取真實影片與封面縮圖。',
+        description: '結合 Google Colab G4 + MiniMax-H3 雲端生成與原曲對嘴疊軌流程的自製 MV 展示卡片。\n\n【DMX製作紀錄】\n完成度：80%\n待改進：\n- [ ] 0:14 男主角對嘴嘴型微調\n- [ ] 0:36 手部穿幫鏡頭改 14 步重拍\n- [x] 0:05 教室光影色溫統一',
         tags: 'AI MV, 3D動畫, 雙人對唱',
         duration: '01:00',
         isFavorite: false,
@@ -1858,6 +2169,7 @@
       activeDriveEngine: 'proxy', // 'proxy' | 'blob' | 'embed'
       activeBlobAbort: null,
       activeBlobObjectUrl: '',
+      reviewDraft: { progress: 80, hasProgress: false, todos: [], cleanDesc: '', editorOpen: false },
       selectedUploadFile: null
     };
 
@@ -2018,6 +2330,118 @@
     }
 
     /* ============================================================
+       Production Progress & Evolution To-Do Codec
+       (向下相容儲存於 description 尾端區塊，無須重新部署 GAS 即可雲端同步！)
+       ============================================================ */
+    const DMX_META_MARKER = '【DMX製作紀錄】';
+
+    function parseProductionMeta(rawDesc) {
+      const full = String(rawDesc || '');
+      const idx = full.indexOf(DMX_META_MARKER);
+      if (idx === -1) {
+        return { cleanDesc: full.trim(), progress: null, todos: [] };
+      }
+
+      const cleanDesc = full.slice(0, idx).trim();
+      const metaBlock = full.slice(idx + DMX_META_MARKER.length);
+      let progress = null;
+      const progMatch = metaBlock.match(/完成度[：:]\s*(\d{1,3})\s*%/);
+      if (progMatch) {
+        progress = Math.max(0, Math.min(100, Number(progMatch[1])));
+      }
+
+      const todos = [];
+      const lines = metaBlock.split(/\r?\n/);
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        const mBox = line.match(/^-\s*\[([ xX✓✔])\]\s*(.+)$/);
+        if (mBox) {
+          todos.push({ done: mBox[1].trim() !== '', text: mBox[2].trim() });
+          continue;
+        }
+        const mPlain = line.match(/^-\s+(.+)$/);
+        if (mPlain) {
+          todos.push({ done: false, text: mPlain[1].trim() });
+        }
+      }
+
+      return { cleanDesc, progress, todos };
+    }
+
+    function composeDescriptionWithMeta(cleanDesc, progress, todos) {
+      const base = String(cleanDesc || '').trim();
+      const validTodos = (todos || [])
+        .map((t) => ({ done: Boolean(t.done), text: String(t.text || '').trim() }))
+        .filter((t) => t.text.length > 0);
+      const hasProg = progress !== null && progress !== undefined && Number.isFinite(Number(progress));
+
+      if (!hasProg && validTodos.length === 0) {
+        return base;
+      }
+
+      const metaLines = [DMX_META_MARKER];
+      if (hasProg) {
+        metaLines.push(`完成度：${Math.max(0, Math.min(100, Math.round(Number(progress))))}%`);
+      }
+      if (validTodos.length > 0) {
+        metaLines.push('待改進：');
+        validTodos.forEach((t) => {
+          metaLines.push(`- [${t.done ? 'x' : ' '}] ${t.text}`);
+        });
+      }
+
+      return base ? `${base}\n\n${metaLines.join('\n')}` : metaLines.join('\n');
+    }
+
+    function parseMultilineTodos(rawText) {
+      return String(rawText || '')
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean)
+        .map((line) => {
+          const m = line.match(/^(?:-\s*)?\[([ xX✓✔])\]\s*(.+)$/);
+          if (m) return { done: m[1].trim() !== '', text: m[2].trim() };
+          return { done: false, text: line.replace(/^[-•*]\s*/, '').trim() };
+        })
+        .filter((t) => t.text.length > 0);
+    }
+
+    function getProgressStageMeta(progress) {
+      if (progress === null || progress === undefined || !Number.isFinite(Number(progress))) {
+        return { label: '尚未標註進度', shortLabel: '未標註', cls: 'early', pct: 0, hasValue: false };
+      }
+      const p = Math.max(0, Math.min(100, Math.round(Number(progress))));
+      if (p >= 100) return { label: '100% ✅ 已完稿', shortLabel: '已完稿', cls: 'done', pct: 100, hasValue: true };
+      if (p >= 85) return { label: `${p}% 🎵 字幕混音`, shortLabel: '字幕混音', cls: 'wip', pct: p, hasValue: true };
+      if (p >= 65) return { label: `${p}% 🔧 畫面精修`, shortLabel: '畫面精修', cls: 'wip', pct: p, hasValue: true };
+      if (p >= 40) return { label: `${p}% ✂️ 初剪對嘴`, shortLabel: '初剪對嘴', cls: 'early', pct: p, hasValue: true };
+      return { label: `${p}% 🧪 分鏡試拍`, shortLabel: '分鏡試拍', cls: 'early', pct: p, hasValue: true };
+    }
+
+    function formatTimeSec(sec) {
+      const total = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderTimestampLinkedText(rawText) {
+      // 將文字中的 0:14 / 01:25 / 1:02:30 轉為可點擊跳轉秒數膠囊按鈕
+      const escaped = escapeHtml(rawText);
+      return escaped.replace(/\b(?:(\d{1,2}):)?([0-5]?\d):([0-5]\d)\b/g, (match, hStr, mStr, sStr) => {
+        const h = hStr ? Number(hStr) : 0;
+        const m = Number(mStr);
+        const s = Number(sStr);
+        const totalSec = h * 3600 + m * 60 + s;
+        return `<button type="button" class="ts-jump-pill" data-seek-sec="${totalSec}" title="點擊跳轉至 ${match}">⏱ ${match}</button>`;
+      });
+    }
+
+    function isSelfMadeItem(item) {
+      return item.sourceType !== 'youtube' && !String(item.category || '').includes('收藏');
+    }
+
+    /* ============================================================
        Data Loading (GAS Cloud vs Local Demo Mode)
        ============================================================ */
     async function gasPost(payload) {
@@ -2138,8 +2562,14 @@
       const q = state.searchQuery.trim().toLowerCase();
       return state.items
         .filter((item) => {
+          const meta = parseProductionMeta(item.description);
+          const pendingTodos = meta.todos.filter((t) => !t.done).length;
+
           if (state.currentMode === 'self') {
-            if (item.sourceType === 'youtube' || item.category.includes('收藏')) return false;
+            if (!isSelfMadeItem(item)) return false;
+          } else if (state.currentMode === 'wip') {
+            const isWip = (meta.progress !== null && meta.progress < 100) || pendingTodos > 0;
+            if (!isWip) return false;
           } else if (state.currentMode === 'favorites') {
             if (!item.isFavorite && !item.category.includes('收藏')) return false;
           } else if (state.currentMode === 'audio') {
@@ -2162,6 +2592,23 @@
           if (state.sortBy === 'title') return a.title.localeCompare(b.title, 'zh-Hant');
           if (state.sortBy === 'size') return (Number(b.fileSizeMB) || 0) - (Number(a.fileSizeMB) || 0);
           if (state.sortBy === 'newest') return String(b.createdAt).localeCompare(String(a.createdAt));
+          if (state.sortBy === 'wip_first') {
+            const ma = parseProductionMeta(a.description);
+            const mb = parseProductionMeta(b.description);
+            const pa = ma.todos.filter((t) => !t.done).length;
+            const pb = mb.todos.filter((t) => !t.done).length;
+            if ((pb > 0) !== (pa > 0)) return pb > 0 ? 1 : -1;
+            const progA = ma.progress === null ? 101 : ma.progress;
+            const progB = mb.progress === null ? 101 : mb.progress;
+            if (progA !== progB) return progA - progB;
+            return String(b.createdAt).localeCompare(String(a.createdAt));
+          }
+          if (state.sortBy === 'progress_desc') {
+            const pa = parseProductionMeta(a.description).progress ?? -1;
+            const pb = parseProductionMeta(b.description).progress ?? -1;
+            if (pb !== pa) return pb - pa;
+            return String(b.createdAt).localeCompare(String(a.createdAt));
+          }
           if (Boolean(a.isFeatured) !== Boolean(b.isFeatured)) return a.isFeatured ? -1 : 1;
           return String(b.createdAt).localeCompare(String(a.createdAt));
         });
@@ -2233,7 +2680,7 @@
 
       const summaryParts = [];
       if (state.currentMode !== 'all') {
-        const modeMap = { self: '自製影音', favorites: '收藏影音', audio: '原創音訊', bookmarks: '我的書籤' };
+        const modeMap = { self: '自製影音', wip: '待改進 / 製作中', favorites: '收藏影音', audio: '原創音訊', bookmarks: '我的書籤' };
         summaryParts.push(`檢視：${modeMap[state.currentMode]}`);
       }
       if (state.currentCategory !== 'ALL') summaryParts.push(`分類：${state.currentCategory}`);
@@ -2282,6 +2729,41 @@
              <div class="stage-artwork hidden">${renderFallbackArt(item, isAudio)}</div>`
           : `<div class="stage-artwork">${renderFallbackArt(item, isAudio)}</div>`;
 
+        const prodMeta = parseProductionMeta(item.description);
+        const stageMeta = getProgressStageMeta(prodMeta.progress);
+        const pendingTodos = prodMeta.todos.filter((t) => !t.done);
+        const showProdBox = isSelfMadeItem(item) || stageMeta.hasValue || prodMeta.todos.length > 0;
+
+        let prodHtml = '';
+        if (showProdBox) {
+          const previewTodos = prodMeta.todos.slice(0, 2);
+          const extraCount = prodMeta.todos.length - previewTodos.length;
+          prodHtml = `
+            <div class="prod-card-box">
+              <div class="prod-head">
+                <span>📊 製作完成度${pendingTodos.length ? ` · 待改進 ${pendingTodos.length} 項` : ''}</span>
+                <span class="prod-stage-badge ${stageMeta.cls}">${escapeHtml(stageMeta.label)}</span>
+              </div>
+              ${stageMeta.hasValue ? `
+                <div class="prod-bar-track">
+                  <div class="prod-bar-fill ${stageMeta.pct >= 100 ? 'done' : ''}" style="width:${stageMeta.pct}%"></div>
+                </div>
+              ` : ''}
+              ${previewTodos.length ? `
+                <div class="prod-todo-preview">
+                  ${previewTodos.map((t) => `
+                    <div class="prod-todo-line ${t.done ? 'is-done' : ''}">
+                      <span>${t.done ? '✅' : '🔧'}</span>
+                      <span>${escapeHtml(t.text)}</span>
+                    </div>
+                  `).join('')}
+                  ${extraCount > 0 ? `<div style="font-size:0.74rem; color:var(--color-accent); font-weight:600;">＋還有 ${extraCount} 項修片紀錄（點播放查看）</div>` : ''}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }
+
         return `
           <article class="media-card glass-container">
             <div class="card-stage" data-play-index="${idx}" role="button" tabindex="0" aria-label="播放 ${escapeHtml(item.title)}">
@@ -2310,10 +2792,12 @@
 
             <div class="card-body">
               <h3 class="card-title">${escapeHtml(item.title)}</h3>
-              <p class="card-desc">${escapeHtml(item.description || '點擊立即開啟劇院播放器觀看完整影音。')}</p>
+              <p class="card-desc">${escapeHtml(prodMeta.cleanDesc || '點擊開啟劇院播放器觀看完整影音與創作日誌。')}</p>
+              ${prodHtml}
               ${tags.length ? `<div class="card-tags">${tags.map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
               <div class="card-actions">
                 <button type="button" class="pill-btn sm primary" data-play-index="${idx}">▶ 立即播放</button>
+                <button type="button" class="pill-btn sm" data-review-index="${idx}" title="開啟邊看邊審片模式標記完成度與待改進秒數">✏️ 進度/待辦</button>
                 ${item.url ? `<a class="pill-btn sm" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">原檔 ↗</a>` : ''}
               </div>
             </div>
@@ -2325,13 +2809,19 @@
       grid.querySelectorAll('[data-play-index]').forEach((el) => {
         el.addEventListener('click', (e) => {
           if (e.target.closest('[data-bookmark-id]')) return;
-          openPlayerModal(Number(el.dataset.playIndex));
+          openPlayerModal(Number(el.dataset.playIndex), false);
         });
         el.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            openPlayerModal(Number(el.dataset.playIndex));
+            openPlayerModal(Number(el.dataset.playIndex), false);
           }
+        });
+      });
+
+      grid.querySelectorAll('[data-review-index]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openPlayerModal(Number(btn.dataset.reviewIndex), true);
         });
       });
 
@@ -2391,16 +2881,21 @@
         return;
       }
 
-      listEl.innerHTML = state.items.map((item) => `
+      listEl.innerHTML = state.items.map((item) => {
+        const pm = parseProductionMeta(item.description);
+        const sm = getProgressStageMeta(pm.progress);
+        const pendingCnt = pm.todos.filter((t) => !t.done).length;
+        return `
         <div class="admin-item-row">
           <div style="flex:1; min-width:200px;">
             <div style="font-weight:600;">${item.isFavorite ? '⭐ ' : ''}${escapeHtml(item.title)}</div>
             <div style="font-size:0.78rem; color:var(--color-text-muted);">
-              ${escapeHtml(item.category)} · ${item.sourceType === 'youtube' ? 'YouTube' : (item.sourceType === 'drive' ? 'Google Drive' : '預覽範例')}
+              ${escapeHtml(item.category)} · ${sm.hasValue ? sm.label : '未標進度'}${pendingCnt ? ` · 待改進 ${pendingCnt} 項` : ''}
               ${item.fileSizeMB ? ` · ${item.fileSizeMB} MB` : ''}
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="pill-btn sm admin-open-review" data-item-id="${escapeHtml(item.id)}">✏️ 進度/待辦</button>
             <select class="form-select admin-scope-select" data-item-id="${escapeHtml(item.id)}" style="width:auto; padding:0.35rem 0.65rem; font-size:0.8rem;">
               <option value="public" ${item.shareScope === 'public' ? 'selected' : ''}>🌐 公開</option>
               <option value="domain" ${item.shareScope === 'domain' ? 'selected' : ''}>🏫 校內限定</option>
@@ -2412,7 +2907,22 @@
             <button type="button" class="pill-btn sm danger admin-delete-btn" data-item-id="${escapeHtml(item.id)}">🗑 移除</button>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
+
+      listEl.querySelectorAll('.admin-open-review').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = state.items.find((i) => i.id === btn.dataset.itemId);
+          if (!item) return;
+          closeAdminModal();
+          state.currentMode = 'all';
+          state.currentCategory = 'ALL';
+          syncModeTabUI();
+          renderGrid();
+          const idx = state.filteredItems.findIndex((i) => i.id === item.id);
+          if (idx !== -1) openPlayerModal(idx, true);
+        });
+      });
 
       listEl.querySelectorAll('.admin-scope-select').forEach((sel) => {
         sel.addEventListener('change', () => handleAdminQuickUpdate(sel.dataset.itemId, { shareScope: sel.value }));
@@ -2730,13 +3240,184 @@
       }
     }
 
-    function openPlayerModal(index) {
+    /* ============================================================
+       Player Live Review & Timestamp-Jump Controller
+       ============================================================ */
+    function initReviewDraftForItem(item, openEditor = false) {
+      const parsed = parseProductionMeta(item.description);
+      state.reviewDraft = {
+        hasProgress: parsed.progress !== null,
+        progress: parsed.progress !== null ? parsed.progress : 80,
+        todos: parsed.todos.map((t) => ({ ...t })),
+        cleanDesc: parsed.cleanDesc,
+        editorOpen: openEditor
+      };
+      renderPlayerReviewSection();
+    }
+
+    function renderPlayerReviewSection() {
+      const item = state.filteredItems[state.activePlayerIndex];
+      if (!item) return;
+      const draft = state.reviewDraft;
+      const displayProg = draft.editorOpen ? draft.progress : (draft.hasProgress ? draft.progress : null);
+      const sm = getProgressStageMeta(displayProg);
+
+      const badgeEl = $('#player-prod-badge');
+      badgeEl.className = `prod-stage-badge ${sm.cls}`;
+      badgeEl.textContent = sm.label;
+
+      const barWrap = $('#player-prod-bar-wrap');
+      const barFill = $('#player-prod-bar-fill');
+      barWrap.classList.toggle('hidden', !sm.hasValue);
+      barFill.style.width = `${sm.pct}%`;
+      barFill.classList.toggle('done', sm.pct >= 100);
+
+      // Render public + interactive todo items
+      const listEl = $('#player-todo-list');
+      if (draft.todos.length === 0) {
+        listEl.innerHTML = `<div style="font-size:0.84rem; color:var(--color-text-muted);">目前尚無待改進事項紀錄（點擊右上角「✏️ 審片標記 / 更新進度」即可邊看片邊記錄秒數與修片重點）。</div>`;
+      } else {
+        listEl.innerHTML = draft.todos.map((t, idx) => `
+          <div class="review-todo-item ${t.done ? 'is-done' : ''}">
+            <div class="review-todo-left">
+              ${state.adminUnlocked
+                ? `<input type="checkbox" class="todo-check-input" data-todo-idx="${idx}" ${t.done ? 'checked' : ''} title="打勾標記已改善完成" style="width:17px; height:17px; cursor:pointer; accent-color:var(--color-accent);" />`
+                : `<span>${t.done ? '✅' : '🔧'}</span>`
+              }
+              <span class="todo-text-span">${renderTimestampLinkedText(t.text)}</span>
+            </div>
+            ${(state.adminUnlocked && draft.editorOpen)
+              ? `<button type="button" class="pill-btn sm danger todo-remove-btn" data-todo-idx="${idx}" title="移除此項" style="padding:2px 9px;">✕</button>`
+              : `<span style="font-size:0.75rem; color:var(--color-text-muted); white-space:nowrap;">${t.done ? '已改善' : '待改進'}</span>`
+            }
+          </div>
+        `).join('');
+      }
+
+      // Bind timestamp seek pills
+      listEl.querySelectorAll('[data-seek-sec]').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const sec = Number(pill.dataset.seekSec || 0);
+          const mediaEl = $('#active-native-media');
+          if (mediaEl) {
+            mediaEl.currentTime = sec;
+            mediaEl.play().catch(() => {});
+            showToast(`⏱ 已跳轉至 ${formatTimeSec(sec)}`);
+          } else {
+            showToast('💡 目前為外部內嵌播放器，請在影片時間軸拉至 ' + formatTimeSec(sec));
+          }
+        });
+      });
+
+      // Bind admin checkbox & remove buttons
+      listEl.querySelectorAll('.todo-check-input').forEach((chk) => {
+        chk.addEventListener('change', async () => {
+          const idx = Number(chk.dataset.todoIdx);
+          if (!draft.todos[idx]) return;
+          draft.todos[idx].done = chk.checked;
+          renderPlayerReviewSection();
+          // 若未展開編輯抽屜，直接自動存回雲端！
+          if (!draft.editorOpen) {
+            await persistCurrentReviewDraft(true);
+          }
+        });
+      });
+
+      listEl.querySelectorAll('.todo-remove-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.todoIdx);
+          draft.todos.splice(idx, 1);
+          renderPlayerReviewSection();
+        });
+      });
+
+      // Sync editor drawer visibility & inputs
+      const unlockBox = $('#player-inline-unlock-box');
+      const editorBox = $('#player-review-editor');
+      if (draft.editorOpen) {
+        if (state.adminUnlocked) {
+          unlockBox.classList.add('hidden');
+          editorBox.classList.remove('hidden');
+          $('#player-progress-range').value = String(draft.progress);
+          $('#player-progress-val').textContent = `${draft.progress}%`;
+          if (document.activeElement !== $('#player-clean-desc-input')) {
+            $('#player-clean-desc-input').value = draft.cleanDesc;
+          }
+        } else {
+          unlockBox.classList.remove('hidden');
+          editorBox.classList.add('hidden');
+        }
+      } else {
+        unlockBox.classList.add('hidden');
+        editorBox.classList.add('hidden');
+      }
+    }
+
+    async function persistCurrentReviewDraft(silentToast = false) {
+      const item = state.filteredItems[state.activePlayerIndex];
+      if (!item) return;
+      if (!requireAdminUnlocked()) return;
+
+      const draft = state.reviewDraft;
+      if (draft.editorOpen) {
+        draft.cleanDesc = $('#player-clean-desc-input').value.trim();
+        draft.hasProgress = true;
+      }
+
+      const newFullDesc = composeDescriptionWithMeta(
+        draft.cleanDesc,
+        draft.hasProgress ? draft.progress : null,
+        draft.todos
+      );
+
+      const saveBtn = $('#save-review-cloud-btn');
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = '⏳ 雲端儲存中...';
+      }
+
+      try {
+        if (state.adminDemoMode || !state.gasUrl) {
+          const target = state.items.find((i) => i.id === item.id);
+          if (target) target.description = newFullDesc;
+          item.description = newFullDesc;
+          persistDemoData();
+        } else {
+          const res = await gasPost({
+            action: 'updateItem',
+            adminPin: state.adminPin,
+            id: item.id,
+            description: newFullDesc
+          });
+          state.categories = res.catalog.categories;
+          state.items = deduplicateItems(res.catalog.items);
+        }
+
+        $('#player-desc').textContent = draft.cleanDesc || '尚無補充簡介。';
+        const prevId = item.id;
+        renderAll();
+        const newIdx = state.filteredItems.findIndex((i) => i.id === prevId);
+        if (newIdx !== -1) state.activePlayerIndex = newIdx;
+        renderPlayerReviewSection();
+        showToast(silentToast ? '✅ 已更新待改進勾選狀態並同步雲端' : '💾 已儲存製作完成度與待改進日誌至學校雲端！');
+      } catch (err) {
+        showToast('❌ 儲存失敗：' + err.message);
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = '💾 儲存完成度與待改進至雲端';
+        }
+      }
+    }
+
+    function openPlayerModal(index, openReviewEditor = false) {
       const item = state.filteredItems[index];
       if (!item) return;
       state.activePlayerIndex = index;
 
+      const parsedMeta = parseProductionMeta(item.description);
       $('#player-modal-title').textContent = item.title;
-      $('#player-desc').textContent = item.description || '尚無補充簡介。';
+      $('#player-desc').textContent = parsedMeta.cleanDesc || '尚無補充簡介。';
 
       const scope = scopeMeta(item.shareScope);
       $('#player-badges').innerHTML = `
@@ -2747,6 +3428,8 @@
 
       const tags = String(item.tags || '').split(/[,，]/).map((t) => t.trim()).filter(Boolean);
       $('#player-tags').innerHTML = tags.map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join('');
+
+      initReviewDraftForItem(item, openReviewEditor);
 
       const stage = $('#player-stage');
       const alertBox = $('#player-permission-alert');
@@ -2795,6 +3478,12 @@
       $('#player-next-btn').disabled = index >= state.filteredItems.length - 1;
       updatePlayerBookmarkBtn();
       $('#player-modal').classList.add('open');
+
+      if (openReviewEditor) {
+        setTimeout(() => {
+          $('#player-review-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 180);
+      }
     }
 
     function updatePlayerBookmarkBtn() {
@@ -2945,7 +3634,11 @@
       const title = $('#upload-title').value.trim();
       const category = $('#upload-category').value;
       const shareScope = $('#upload-scope').value;
-      const description = $('#upload-desc').value.trim();
+      const rawCleanDesc = $('#upload-desc').value.trim();
+      const enableProgress = $('#upload-enable-progress').checked;
+      const uploadProgress = enableProgress ? Number($('#upload-progress-range').value) : null;
+      const uploadTodos = parseMultilineTodos($('#upload-todos').value);
+      const description = composeDescriptionWithMeta(rawCleanDesc, uploadProgress, uploadTodos);
       const tags = $('#upload-tags').value.trim();
       const duration = $('#upload-duration').value.trim();
       const isFavorite = $('#upload-is-fav').checked;
@@ -3018,6 +3711,9 @@
         }
 
         $('#upload-form').reset();
+        $('#upload-progress-range').value = '80';
+        $('#upload-progress-val').textContent = '80%';
+        $('#upload-progress-controls').classList.remove('hidden');
         state.selectedUploadFile = null;
         $('#selected-file-info').textContent = '≤ 35MB 可直接由網頁上傳至學校 Google Drive；超過 35MB 系統將引導直開分類資料夾高速上傳！';
         $('#large-file-guide').classList.add('hidden');
@@ -3433,6 +4129,139 @@
         const link = (item && item.url) || window.location.href;
         navigator.clipboard?.writeText(link);
         showToast('已複製影音連結 🔗');
+      });
+
+      // Live Review & Production Progress Events inside Player Modal
+      $('#toggle-review-editor-btn').addEventListener('click', () => {
+        state.reviewDraft.editorOpen = !state.reviewDraft.editorOpen;
+        renderPlayerReviewSection();
+        if (state.reviewDraft.editorOpen && !state.adminUnlocked) {
+          setTimeout(() => $('#player-inline-pin')?.focus(), 80);
+        }
+      });
+      $('#cancel-review-editor-btn').addEventListener('click', () => {
+        state.reviewDraft.editorOpen = false;
+        renderPlayerReviewSection();
+      });
+      $('#player-inline-unlock-btn').addEventListener('click', async () => {
+        const pin = $('#player-inline-pin').value.trim();
+        if (!pin) { showToast('請輸入管理員密鑰'); return; }
+        if (!state.gasUrl) {
+          state.adminUnlocked = true;
+          state.adminDemoMode = true;
+          updateAdminAuthUI();
+          renderPlayerReviewSection();
+          showToast('🧪 已開啟本機審片預覽模式');
+          return;
+        }
+        const btn = $('#player-inline-unlock-btn');
+        btn.disabled = true;
+        btn.textContent = '驗證中...';
+        try {
+          await gasPost({ action: 'verifyPin', adminPin: pin });
+          state.adminUnlocked = true;
+          state.adminDemoMode = false;
+          state.adminPin = pin;
+          sessionStorage.setItem('dmx_admin_pin', pin);
+          $('#player-inline-pin').value = '';
+          updateAdminAuthUI();
+          renderPlayerReviewSection();
+          showToast('🔓 已解鎖邊看邊審片模式！');
+        } catch (err) {
+          showToast('❌ 密鑰錯誤：' + err.message);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '解鎖審片';
+        }
+      });
+      $('#player-inline-pin').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') $('#player-inline-unlock-btn').click();
+      });
+      $('#player-progress-range').addEventListener('input', (e) => {
+        state.reviewDraft.progress = Number(e.target.value);
+        state.reviewDraft.hasProgress = true;
+        $('#player-progress-val').textContent = `${state.reviewDraft.progress}%`;
+        renderPlayerReviewSection();
+      });
+      $$('[data-player-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.reviewDraft.progress = Number(btn.dataset.playerPreset);
+          state.reviewDraft.hasProgress = true;
+          renderPlayerReviewSection();
+        });
+      });
+      $('#insert-current-ts-btn').addEventListener('click', () => {
+        const mediaEl = $('#active-native-media');
+        const ts = mediaEl ? formatTimeSec(mediaEl.currentTime) : '0:00';
+        if (mediaEl && !mediaEl.paused) mediaEl.pause();
+        const input = $('#new-review-todo-input');
+        const cur = input.value.trim();
+        input.value = cur ? `${ts} ${cur.replace(/^\d{1,2}:\d{2}\s*/, '')}` : `${ts} `;
+        input.focus();
+      });
+      const appendTodoFromInput = (textOverride = '') => {
+        const input = $('#new-review-todo-input');
+        const text = (textOverride || input.value).trim();
+        if (!text) {
+          showToast('請輸入待改進內容（或點下方快捷貼紙）');
+          input.focus();
+          return;
+        }
+        state.reviewDraft.todos.push({ done: false, text });
+        if (!textOverride) input.value = '';
+        renderPlayerReviewSection();
+      };
+      $('#add-review-todo-btn').addEventListener('click', () => appendTodoFromInput());
+      $('#new-review-todo-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          appendTodoFromInput();
+        }
+      });
+      $$('[data-todo-sticker]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sticker = btn.dataset.todoSticker;
+          const input = $('#new-review-todo-input');
+          const cur = input.value.trim();
+          const mediaEl = $('#active-native-media');
+          // 若輸入框已有秒數前綴（如 "0:14"），直接合併秒數＋貼紙新增；否則若影片正在播且 > 0 秒也自動帶入目前秒數！
+          if (/^\d{1,2}:\d{2}$/.test(cur)) {
+            input.value = '';
+            appendTodoFromInput(`${cur} ${sticker}`);
+          } else if (!cur && mediaEl && mediaEl.currentTime > 0.5) {
+            appendTodoFromInput(`${formatTimeSec(mediaEl.currentTime)} ${sticker}`);
+          } else if (cur) {
+            input.value = '';
+            appendTodoFromInput(`${cur} · ${sticker}`);
+          } else {
+            appendTodoFromInput(sticker);
+          }
+        });
+      });
+      $('#save-review-cloud-btn').addEventListener('click', () => persistCurrentReviewDraft(false));
+
+      // Upload Form Progress & Stickers Events
+      $('#upload-enable-progress').addEventListener('change', (e) => {
+        $('#upload-progress-controls').classList.toggle('hidden', !e.target.checked);
+      });
+      $('#upload-progress-range').addEventListener('input', (e) => {
+        $('#upload-progress-val').textContent = `${e.target.value}%`;
+      });
+      $$('[data-upload-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          $('#upload-enable-progress').checked = true;
+          $('#upload-progress-controls').classList.remove('hidden');
+          $('#upload-progress-range').value = btn.dataset.uploadPreset;
+          $('#upload-progress-val').textContent = `${btn.dataset.uploadPreset}%`;
+        });
+      });
+      $$('[data-upload-sticker]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const area = $('#upload-todos');
+          const cur = area.value.trim();
+          area.value = cur ? `${cur}\n${btn.dataset.uploadSticker}` : btn.dataset.uploadSticker;
+          area.focus();
+        });
       });
 
       // Admin modal events
