@@ -1382,7 +1382,20 @@
           </div>
 
           <div class="search-box">
-            <input type="text" id="search-input" placeholder="輸入片名、分類、標籤或筆記搜尋..." autocomplete="off" />
+            <input
+              type="search"
+              id="search-input"
+              name="dmx_catalog_keyword_search"
+              placeholder="輸入片名、分類、標籤或筆記搜尋..."
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              data-lpignore="true"
+              data-1p-ignore="true"
+              data-form-type="other"
+              readonly
+            />
             <button type="button" class="search-clear" id="search-clear-btn" aria-label="清除搜尋">✕</button>
           </div>
 
@@ -1478,11 +1491,13 @@
       <div id="admin-auth-bar" class="info-box" style="margin-bottom:16px;">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
           <div id="admin-auth-status">🔒 請輸入 GAS 管理員密鑰（ADMIN_PIN）以解鎖上傳與管理功能</div>
-          <div id="admin-login-controls" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <input type="password" id="admin-pin-input" class="form-input" placeholder="輸入管理員密鑰..." style="width:185px; padding:0.45rem 0.85rem;" />
+          <form id="admin-login-controls" autocomplete="off" onsubmit="return false;" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; position:relative;">
+            <!-- 隔離 Chrome 密碼管理員自動填入帳號（避免誤填到前台搜尋框） -->
+            <input type="text" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; left:-9999px;" />
+            <input type="password" id="admin-pin-input" name="admin_pin" autocomplete="current-password" class="form-input" placeholder="輸入管理員密鑰..." style="width:185px; padding:0.45rem 0.85rem;" />
             <button type="button" class="pill-btn sm accent-solid" id="admin-login-btn">解鎖後台</button>
             <button type="button" class="pill-btn sm" id="admin-demo-unlock-btn" title="在未連 GAS 前先體驗介面">預覽測試</button>
-          </div>
+          </form>
           <button type="button" class="pill-btn sm hidden" id="admin-logout-btn">鎖定登出</button>
         </div>
       </div>
@@ -3345,8 +3360,18 @@
         $('#category-dropdown-btn').setAttribute('aria-expanded', 'false');
       });
 
-      // Search & sort
-      $('#search-input').addEventListener('input', (e) => {
+      // Search & sort（點擊或聚焦時才解除 readonly，徹底阻絕 Chrome 密碼管理員自動把 coolokey 帳號填入搜尋框）
+      const searchEl = $('#search-input');
+      const unlockSearchInput = () => {
+        if (searchEl.hasAttribute('readonly')) {
+          searchEl.removeAttribute('readonly');
+        }
+      };
+      searchEl.addEventListener('pointerdown', unlockSearchInput);
+      searchEl.addEventListener('focus', unlockSearchInput);
+      searchEl.addEventListener('keydown', unlockSearchInput);
+      searchEl.addEventListener('input', (e) => {
+        if (searchEl.hasAttribute('readonly')) return;
         state.searchQuery = e.target.value;
         $('#search-clear-btn').classList.toggle('visible', Boolean(state.searchQuery));
         renderGrid();
