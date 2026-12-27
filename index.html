@@ -1771,8 +1771,9 @@
           <button type="button" class="pill-btn sm" id="player-bookmark-btn">🔖 加入書籤</button>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="pill-btn sm" id="player-copy-link-btn">🔗 複製連結</button>
-          <a class="pill-btn sm accent-solid" id="player-external-link" href="#" target="_blank" rel="noopener">開啟原檔 / 新分頁 ↗</a>
+          <button type="button" class="pill-btn sm primary" id="player-copy-link-btn">🔗 複製單片分享網址</button>
+          <button type="button" class="pill-btn sm" id="player-copy-post-btn">💬 複製片名＋網址</button>
+          <a class="pill-btn sm accent-solid" id="player-external-link" href="#" target="_blank" rel="noopener">開啟原檔 ↗</a>
         </div>
       </div>
     </div>
@@ -2205,6 +2206,7 @@
       activeDriveEngine: 'proxy', // 'proxy' | 'blob' | 'embed'
       activeBlobAbort: null,
       activeBlobObjectUrl: '',
+      deepLinkHandled: false,
       reviewDraft: { title: '', thumbnailUrl: '', progress: 80, hasProgress: false, todos: [], cleanDesc: '', editorOpen: false },
       selectedUploadFile: null
     };
@@ -2514,6 +2516,55 @@
       return item.sourceType !== 'youtube' && !String(item.category || '').includes('收藏');
     }
 
+    function getItemShareKey(item) {
+      if (!item) return '';
+      return String(item.driveFileId || item.id || '').trim();
+    }
+
+    function buildSingleVideoShareUrl(item) {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      const key = getItemShareKey(item);
+      return key ? `${base}?watch=${encodeURIComponent(key)}` : base;
+    }
+
+    async function copySingleVideoLink(item, withTitle = false) {
+      if (!item) return;
+      const shareUrl = buildSingleVideoShareUrl(item);
+      const text = withTitle
+        ? `🎬《${item.title}》｜大貿險家 AI影音基地\n${shareUrl}`
+        : shareUrl;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(withTitle ? '💬 已複製「片名＋專屬播放網址」，可直接貼到 LINE / 社群！' : `🔗 已複製《${item.title}》單片網址（對方點開即自動播放！）`);
+      } catch (e) {
+        prompt('請複製此單片專屬分享網址：', text);
+      }
+    }
+
+    function handleInitialWatchDeepLink() {
+      if (state.deepLinkHandled) return;
+      const params = new URLSearchParams(window.location.search);
+      const watchKey = (params.get('watch') || '').trim();
+      if (!watchKey) {
+        state.deepLinkHandled = true;
+        return;
+      }
+      const target = state.items.find((it) => it.driveFileId === watchKey || it.id === watchKey);
+      state.deepLinkHandled = true;
+      if (!target) {
+        showToast('⚠️ 找不到此分享連結對應的影音，已顯示全部清單');
+        return;
+      }
+      state.currentMode = 'all';
+      state.currentCategory = 'ALL';
+      syncModeTabUI();
+      renderGrid();
+      const idx = state.filteredItems.findIndex((it) => it.id === target.id && it.driveFileId === target.driveFileId);
+      if (idx !== -1) {
+        openPlayerModal(idx, false);
+      }
+    }
+
     /* ============================================================
        Data Loading (GAS Cloud vs Local Demo Mode)
        ============================================================ */
@@ -2566,6 +2617,7 @@
         loadDemoData();
         updateConnectionBanner(false);
         renderAll();
+        handleInitialWatchDeepLink();
         return;
       }
 
@@ -2587,6 +2639,7 @@
         state.detectedMaxScope = data.detectedMaxScope || 'public';
         updateConnectionBanner(true);
         renderAll();
+        handleInitialWatchDeepLink();
         if (!silent) showToast(`☁️ 已載入 ${state.items.length} 筆學校雲端影音`);
       } catch (err) {
         console.error(err);
@@ -2920,8 +2973,8 @@
               ${tags.length ? `<div class="card-tags">${tags.map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
               <div class="card-actions">
                 <button type="button" class="pill-btn sm primary" data-play-index="${idx}">▶ 立即播放</button>
+                <button type="button" class="pill-btn sm" data-share-index="${idx}" title="複製此支影片的專屬播放網址">🔗 分享</button>
                 <button type="button" class="pill-btn sm" data-review-index="${idx}" title="修改封面圖、標題、完成度與待改進事項">✏️ 封面/進度</button>
-                ${item.url ? `<a class="pill-btn sm" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">原檔 ↗</a>` : ''}
               </div>
             </div>
           </article>
@@ -2945,6 +2998,13 @@
       grid.querySelectorAll('[data-review-index]').forEach((btn) => {
         btn.addEventListener('click', () => {
           openPlayerModal(Number(btn.dataset.reviewIndex), true);
+        });
+      });
+
+      grid.querySelectorAll('[data-share-index]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = state.filteredItems[Number(btn.dataset.shareIndex)];
+          copySingleVideoLink(item, false);
         });
       });
 
@@ -3656,6 +3716,16 @@
       $('#player-modal').classList.add('open');
       setModalBodyState();
 
+      // 同步更新網址列為此單一影片的 ?watch=... 專屬分享連結，直接複製瀏覽器網址列也能分享此片！
+      try {
+        const shareKey = getItemShareKey(item);
+        if (shareKey) {
+          const nextUrl = new URL(window.location.href);
+          nextUrl.searchParams.set('watch', shareKey);
+          window.history.replaceState(null, '', nextUrl.toString());
+        }
+      } catch (e) {}
+
       if (openReviewEditor) {
         setTimeout(() => {
           $('#player-review-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -3675,6 +3745,14 @@
       $('#player-modal').classList.remove('open');
       $('#player-stage').innerHTML = ''; // Stop playback cleanly
       setModalBodyState();
+      try {
+        const cleanUrl = new URL(window.location.href);
+        if (cleanUrl.searchParams.has('watch')) {
+          cleanUrl.searchParams.delete('watch');
+          const qs = cleanUrl.searchParams.toString();
+          window.history.replaceState(null, '', cleanUrl.pathname + (qs ? '?' + qs : '') + cleanUrl.hash);
+        }
+      } catch (e) {}
     }
 
     /* ============================================================
@@ -4306,9 +4384,11 @@
       });
       $('#player-copy-link-btn').addEventListener('click', () => {
         const item = state.filteredItems[state.activePlayerIndex];
-        const link = (item && item.url) || window.location.href;
-        navigator.clipboard?.writeText(link);
-        showToast('已複製影音連結 🔗');
+        copySingleVideoLink(item, false);
+      });
+      $('#player-copy-post-btn').addEventListener('click', () => {
+        const item = state.filteredItems[state.activePlayerIndex];
+        copySingleVideoLink(item, true);
       });
 
       // Live Review & Production Progress Events inside Player Modal
