@@ -1671,7 +1671,7 @@
               <strong style="font-size:0.96rem;">📊 製作完成度與待改進日誌</strong>
               <span class="prod-stage-badge early" id="player-prod-badge">未標註</span>
             </div>
-            <button type="button" class="pill-btn sm" id="toggle-review-editor-btn">✏️ 審片標記 / 更新進度</button>
+            <button type="button" class="pill-btn sm" id="toggle-review-editor-btn">✏️ 編輯進度 / 封面 / 待辦</button>
           </div>
 
           <div class="prod-bar-track" id="player-prod-bar-wrap">
@@ -1728,13 +1728,37 @@
             </div>
 
             <div>
+              <label class="form-label" for="player-title-input">影片顯示標題</label>
+              <input type="text" id="player-title-input" class="form-input" style="margin-top:4px;" placeholder="輸入要顯示在卡片上的標題..." />
+            </div>
+
+            <div>
+              <div class="form-label" style="margin-bottom:6px;">🖼️ 修改自訂封面圖（三種方式任選，改完按下方儲存即同步雲端）</div>
+              <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+                <div style="width:144px; aspect-ratio:16/9; border-radius:10px; overflow:hidden; border:1px solid var(--color-input-border); background:#160c1c; flex-shrink:0; display:grid; place-items:center;">
+                  <img id="review-cover-preview" src="" alt="封面預覽" style="width:100%; height:100%; object-fit:cover; display:none;" />
+                  <span id="review-cover-empty" style="font-size:0.75rem; color:#aaa;">預設縮圖</span>
+                </div>
+                <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <input type="file" id="review-cover-file-input" accept="image/*" class="hidden" />
+                    <button type="button" class="pill-btn sm primary" id="pick-cover-file-btn">📂 從電腦選圖片</button>
+                    <button type="button" class="pill-btn sm primary" id="capture-video-frame-btn">📸 擷取目前影片畫面當封面</button>
+                    <button type="button" class="pill-btn sm" id="reset-default-cover-btn">↺ 恢復預設縮圖</button>
+                  </div>
+                  <input type="text" id="review-cover-url-input" class="form-input" style="padding:0.45rem 0.75rem; font-size:0.84rem;" placeholder="或直接貼上外部圖片網址 / Google Drive 圖片分享連結..." />
+                </div>
+              </div>
+            </div>
+
+            <div>
               <label class="form-label" for="player-clean-desc-input">補充影片簡介（公開顯示）</label>
               <textarea id="player-clean-desc-input" class="form-textarea" style="min-height:60px; margin-top:4px;" placeholder="輸入這支作品的創作背景、使用工具或教學亮點..."></textarea>
             </div>
 
             <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
               <button type="button" class="pill-btn sm" id="cancel-review-editor-btn">收合編輯區</button>
-              <button type="button" class="pill-btn sm accent-solid" id="save-review-cloud-btn">💾 儲存完成度與待改進至雲端</button>
+              <button type="button" class="pill-btn sm accent-solid" id="save-review-cloud-btn">💾 儲存變更至雲端</button>
             </div>
           </div>
         </div>
@@ -2181,7 +2205,7 @@
       activeDriveEngine: 'proxy', // 'proxy' | 'blob' | 'embed'
       activeBlobAbort: null,
       activeBlobObjectUrl: '',
-      reviewDraft: { progress: 80, hasProgress: false, todos: [], cleanDesc: '', editorOpen: false },
+      reviewDraft: { title: '', thumbnailUrl: '', progress: 80, hasProgress: false, todos: [], cleanDesc: '', editorOpen: false },
       selectedUploadFile: null
     };
 
@@ -2588,17 +2612,51 @@
     }
 
     function getSafeThumbnailUrl(item) {
-      const raw = String(item.thumbnailUrl || '').trim();
-      if (!raw) return '';
-      // 若已啟用 Cloudflare 代理且縮圖來自 drive.google.com，改走無 Cookie 代理以避免登入帳號時產生 36 個跨站 Cookie 警告
-      if (state.proxyUrl && item.shareScope !== 'domain') {
-        const m = raw.match(/drive\.google\.com\/thumbnail\?id=([A-Za-z0-9_-]{15,})/);
-        const fid = (m && m[1]) || item.driveFileId || '';
-        if (fid) {
-          return `${state.proxyUrl.replace(/\/$/, '')}/thumb/${encodeURIComponent(fid)}.jpg`;
+      const raw = String((item && item.thumbnailUrl) || '').trim();
+      if (raw.startsWith('data:image/')) return raw;
+      if (raw) {
+        const m = raw.match(/drive\.google\.com\/(?:thumbnail\?id=|file\/d\/|open\?id=|uc\?id=)([A-Za-z0-9_-]{15,})/);
+        if (m && m[1]) {
+          if (state.proxyUrl && item.shareScope !== 'domain') {
+            return `${state.proxyUrl.replace(/\/$/, '')}/thumb/${encodeURIComponent(m[1])}.jpg`;
+          }
+          return `https://drive.google.com/thumbnail?id=${encodeURIComponent(m[1])}&sz=w1000`;
         }
+        return raw;
       }
-      return raw;
+      if (item && item.driveFileId && state.proxyUrl && item.shareScope !== 'domain') {
+        return `${state.proxyUrl.replace(/\/$/, '')}/thumb/${encodeURIComponent(item.driveFileId)}.jpg`;
+      }
+      return '';
+    }
+
+    function compressCanvasToSheetDataUrl(sourceEl, srcW, srcH) {
+      // 自動等比縮放至最大邊 <= 680px 並壓縮至 <= 42,000 字元，確保 100% 符合 Google 試算表單一儲存格 50,000 字元上限
+      let maxSide = 680;
+      const tryEncode = (limitSide, mime, quality) => {
+        const scale = Math.min(1, limitSide / Math.max(srcW || 1, srcH || 1));
+        const w = Math.max(1, Math.round(srcW * scale));
+        const h = Math.max(1, Math.round(srcH * scale));
+        const cvs = document.createElement('canvas');
+        cvs.width = w;
+        cvs.height = h;
+        const ctx = cvs.getContext('2d');
+        ctx.drawImage(sourceEl, 0, 0, w, h);
+        return cvs.toDataURL(mime, quality);
+      };
+
+      const attempts = [
+        [680, 'image/webp', 0.82],
+        [640, 'image/webp', 0.72],
+        [560, 'image/jpeg', 0.72],
+        [480, 'image/jpeg', 0.62],
+        [400, 'image/jpeg', 0.52]
+      ];
+      for (const [side, mime, q] of attempts) {
+        const url = tryEncode(side, mime, q);
+        if (url.length <= 42000) return url;
+      }
+      return tryEncode(320, 'image/jpeg', 0.48);
     }
 
     function updateConnectionBanner(connected, errorMsg = '') {
@@ -2862,7 +2920,7 @@
               ${tags.length ? `<div class="card-tags">${tags.map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
               <div class="card-actions">
                 <button type="button" class="pill-btn sm primary" data-play-index="${idx}">▶ 立即播放</button>
-                <button type="button" class="pill-btn sm" data-review-index="${idx}" title="開啟邊看邊審片模式標記完成度與待改進秒數">✏️ 進度/待辦</button>
+                <button type="button" class="pill-btn sm" data-review-index="${idx}" title="修改封面圖、標題、完成度與待改進事項">✏️ 封面/進度</button>
                 ${item.url ? `<a class="pill-btn sm" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">原檔 ↗</a>` : ''}
               </div>
             </div>
@@ -2960,7 +3018,7 @@
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="pill-btn sm admin-open-review" data-item-id="${escapeHtml(item.id)}">✏️ 進度/待辦</button>
+            <button type="button" class="pill-btn sm admin-open-review" data-item-id="${escapeHtml(item.id)}">✏️ 封面/進度</button>
             <select class="form-select admin-scope-select" data-item-id="${escapeHtml(item.id)}" style="width:auto; padding:0.35rem 0.65rem; font-size:0.8rem;">
               <option value="public" ${item.shareScope === 'public' ? 'selected' : ''}>🌐 公開</option>
               <option value="domain" ${item.shareScope === 'domain' ? 'selected' : ''}>🏫 校內限定</option>
@@ -3163,7 +3221,7 @@
         } else {
           const safePoster = getSafeThumbnailUrl(item);
           const posterAttr = safePoster ? `poster="${escapeHtml(safePoster)}"` : '';
-          stage.innerHTML = `<video id="active-native-media" controls playsinline preload="auto" ${posterAttr} src="${objUrl}"></video>`;
+          stage.innerHTML = `<video id="active-native-media" crossorigin="anonymous" controls playsinline preload="auto" ${posterAttr} src="${objUrl}"></video>`;
         }
 
         msgEl.textContent = '✅ 已透過「🛡️ 防攔截同源 Blob 模式」高畫質播放（同源記憶體串流，不受任何外掛與 Cookie 影響）。';
@@ -3229,7 +3287,7 @@
               <div class="spinner-ring"></div>
               <div id="player-loading-text">⏳ 正在緩衝高畫質串流...</div>
             </div>
-            <video id="active-native-media" controls playsinline preload="auto" ${posterAttr} src="${proxySrc}"></video>
+            <video id="active-native-media" crossorigin="anonymous" controls playsinline preload="auto" ${posterAttr} src="${proxySrc}"></video>
           `;
         }
 
@@ -3313,6 +3371,8 @@
     function initReviewDraftForItem(item, openEditor = false) {
       const parsed = parseProductionMeta(item.description);
       state.reviewDraft = {
+        title: String(item.title || ''),
+        thumbnailUrl: String(item.thumbnailUrl || ''),
         hasProgress: parsed.progress !== null,
         progress: parsed.progress !== null ? parsed.progress : 80,
         todos: parsed.todos.map((t) => ({ ...t })),
@@ -3320,6 +3380,30 @@
         editorOpen: openEditor
       };
       renderPlayerReviewSection();
+    }
+
+    function updateReviewCoverPreviewUI() {
+      const item = state.filteredItems[state.activePlayerIndex];
+      if (!item) return;
+      const draftThumb = state.reviewDraft.thumbnailUrl;
+      const previewUrl = getSafeThumbnailUrl({ ...item, thumbnailUrl: draftThumb });
+      const imgEl = $('#review-cover-preview');
+      const emptyEl = $('#review-cover-empty');
+      if (previewUrl) {
+        imgEl.src = previewUrl;
+        imgEl.style.display = 'block';
+        emptyEl.style.display = 'none';
+      } else {
+        imgEl.style.display = 'none';
+        emptyEl.style.display = 'block';
+      }
+      const urlInput = $('#review-cover-url-input');
+      if (urlInput && document.activeElement !== urlInput) {
+        urlInput.value = draftThumb.startsWith('data:image/') ? '' : draftThumb;
+        urlInput.placeholder = draftThumb.startsWith('data:image/')
+          ? '✅ 已選用自訂圖片／擷取畫面（也可改貼外部圖片網址覆蓋）'
+          : '或直接貼上外部圖片網址 / Google Drive 圖片分享連結...';
+      }
     }
 
     function renderPlayerReviewSection() {
@@ -3407,9 +3491,13 @@
           editorBox.classList.remove('hidden');
           $('#player-progress-range').value = String(draft.progress);
           $('#player-progress-val').textContent = `${draft.progress}%`;
+          if (document.activeElement !== $('#player-title-input')) {
+            $('#player-title-input').value = draft.title;
+          }
           if (document.activeElement !== $('#player-clean-desc-input')) {
             $('#player-clean-desc-input').value = draft.cleanDesc;
           }
+          updateReviewCoverPreviewUI();
         } else {
           unlockBox.classList.remove('hidden');
           editorBox.classList.add('hidden');
@@ -3434,6 +3522,8 @@
           draft.todos.push({ done: false, text: pendingTodoText });
           pendingInput.value = '';
         }
+        const titleInputVal = $('#player-title-input').value.trim();
+        if (titleInputVal) draft.title = titleInputVal;
         draft.cleanDesc = $('#player-clean-desc-input').value.trim();
         draft.hasProgress = true;
       }
@@ -3453,7 +3543,13 @@
       try {
         if (state.adminDemoMode || !state.gasUrl) {
           const target = state.items.find((i) => i.id === item.id);
-          if (target) target.description = newFullDesc;
+          if (target) {
+            target.title = draft.title || target.title;
+            target.thumbnailUrl = draft.thumbnailUrl;
+            target.description = newFullDesc;
+          }
+          item.title = draft.title || item.title;
+          item.thumbnailUrl = draft.thumbnailUrl;
           item.description = newFullDesc;
           persistDemoData();
         } else {
@@ -3461,6 +3557,8 @@
             action: 'updateItem',
             adminPin: state.adminPin,
             id: item.id,
+            title: draft.title || item.title,
+            thumbnailUrl: draft.thumbnailUrl,
             description: newFullDesc
           });
           state.categories = res.catalog.categories;
@@ -3470,19 +3568,20 @@
         if (!silentToast) {
           draft.editorOpen = false;
         }
+        $('#player-modal-title').textContent = draft.title || item.title;
         $('#player-desc').textContent = draft.cleanDesc || '尚無補充簡介。';
         const prevId = item.id;
         renderAll();
         const newIdx = state.filteredItems.findIndex((i) => i.id === prevId);
         if (newIdx !== -1) state.activePlayerIndex = newIdx;
         renderPlayerReviewSection();
-        showToast(silentToast ? '✅ 已更新待改進勾選狀態並同步雲端' : '💾 已儲存製作完成度與待改進日誌至學校雲端！');
+        showToast(silentToast ? '✅ 已更新待改進勾選狀態並同步雲端' : '💾 已儲存封面、標題、完成度與待改進至學校雲端！');
       } catch (err) {
         showToast('❌ 儲存失敗：' + err.message);
       } finally {
         if (saveBtn) {
           saveBtn.disabled = false;
-          saveBtn.textContent = '💾 儲存完成度與待改進至雲端';
+          saveBtn.textContent = '💾 儲存變更至雲端';
         }
       }
     }
@@ -4320,6 +4419,64 @@
         });
       });
       $('#save-review-cloud-btn').addEventListener('click', () => persistCurrentReviewDraft(false));
+
+      // Custom Cover Modification Events (File Upload / Video Frame Capture / URL / Reset)
+      $('#pick-cover-file-btn').addEventListener('click', () => $('#review-cover-file-input').click());
+      $('#review-cover-file-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const img = new Image();
+        const tmpUrl = URL.createObjectURL(file);
+        img.onload = () => {
+          try {
+            const dataUrl = compressCanvasToSheetDataUrl(img, img.naturalWidth, img.naturalHeight);
+            state.reviewDraft.thumbnailUrl = dataUrl;
+            updateReviewCoverPreviewUI();
+            showToast('🖼️ 已載入新封面圖預覽（請點下方「💾 儲存變更至雲端」正式套用）');
+          } finally {
+            URL.revokeObjectURL(tmpUrl);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(tmpUrl);
+          showToast('❌ 讀取圖片失敗，請換一張 JPG / PNG / WebP 圖檔');
+        };
+        img.src = tmpUrl;
+        e.target.value = '';
+      });
+
+      $('#capture-video-frame-btn').addEventListener('click', () => {
+        const v = $('#active-native-media');
+        if (!v || v.tagName !== 'VIDEO' || !v.videoWidth) {
+          showToast('⚠️ 請等原生影片畫面載入出現後再按擷取（外部 YouTube 內嵌不支援直接截幀，請改用電腦選圖）');
+          return;
+        }
+        try {
+          if (!v.paused) v.pause();
+          const dataUrl = compressCanvasToSheetDataUrl(v, v.videoWidth, v.videoHeight);
+          state.reviewDraft.thumbnailUrl = dataUrl;
+          updateReviewCoverPreviewUI();
+          showToast(`📸 已擷取 ${formatTimeSec(v.currentTime)} 畫面作為新封面（請按下方「💾 儲存變更至雲端」套用）`);
+        } catch (err) {
+          showToast('❌ 擷取畫面失敗：' + err.message);
+        }
+      });
+
+      $('#reset-default-cover-btn').addEventListener('click', () => {
+        const item = state.filteredItems[state.activePlayerIndex];
+        if (!item) return;
+        state.reviewDraft.thumbnailUrl = item.driveFileId
+          ? `https://drive.google.com/thumbnail?id=${item.driveFileId}&sz=w1000`
+          : '';
+        updateReviewCoverPreviewUI();
+        showToast('↺ 已切回預設縮圖（記得按儲存生效）');
+      });
+
+      $('#review-cover-url-input').addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        state.reviewDraft.thumbnailUrl = val;
+        updateReviewCoverPreviewUI();
+      });
 
       // Upload Form Progress & Stickers Events
       $('#upload-enable-progress').addEventListener('change', (e) => {
