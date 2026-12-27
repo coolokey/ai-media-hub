@@ -2459,13 +2459,29 @@
     }
 
     function deduplicateItems(items) {
-      const seen = new Set();
-      return (items || []).filter((it) => {
+      const byKey = new Map();
+      for (const it of (items || [])) {
         const key = it.driveFileId ? `drv:${it.driveFileId}` : `id:${it.id}`;
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      });
+        if (!byKey.has(key)) {
+          byKey.set(key, { ...it });
+        } else {
+          // 若試算表有歷史重複列，優先保留最新 updatedAt 或內容較完整（有 description）的那一筆！
+          const prev = byKey.get(key);
+          const prevUpdated = String(prev.updatedAt || prev.createdAt || '');
+          const currUpdated = String(it.updatedAt || it.createdAt || '');
+          const currIsNewer = currUpdated.localeCompare(prevUpdated) > 0;
+          const winner = currIsNewer ? { ...it } : { ...prev };
+          const loser = currIsNewer ? prev : it;
+          if (!String(winner.description || '').trim() && String(loser.description || '').trim()) {
+            winner.description = loser.description;
+          }
+          if (!String(winner.duration || '').trim() && String(loser.duration || '').trim()) {
+            winner.duration = loser.duration;
+          }
+          byKey.set(key, winner);
+        }
+      }
+      return Array.from(byKey.values());
     }
 
     async function loadCatalog(silent = false) {
@@ -3360,6 +3376,13 @@
 
       const draft = state.reviewDraft;
       if (draft.editorOpen) {
+        // 若「新增待改進事項」輸入框裡還有打了一半忘記按「＋加入清單」的文字，儲存時自動一併收進清單！
+        const pendingInput = $('#new-review-todo-input');
+        const pendingTodoText = pendingInput ? pendingInput.value.trim() : '';
+        if (pendingTodoText) {
+          draft.todos.push({ done: false, text: pendingTodoText });
+          pendingInput.value = '';
+        }
         draft.cleanDesc = $('#player-clean-desc-input').value.trim();
         draft.hasProgress = true;
       }
@@ -3393,6 +3416,9 @@
           state.items = deduplicateItems(res.catalog.items);
         }
 
+        if (!silentToast) {
+          draft.editorOpen = false;
+        }
         $('#player-desc').textContent = draft.cleanDesc || '尚無補充簡介。';
         const prevId = item.id;
         renderAll();
