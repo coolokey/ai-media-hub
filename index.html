@@ -8,6 +8,7 @@
   <meta name="description" content="大貿險家 AI影音基地：串聯學校無限雲端空間，整合自製 AI MV、雙人饒舌對決、教學影片、原創配樂與收藏影音分類播放。" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://dmx-drive-stream.cloudflare-supabase-connection-test.workers.dev" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
     /* ============================================================
@@ -99,11 +100,20 @@
       font-family: "Inter", "Noto Sans TC", sans-serif;
       color: var(--color-text-primary);
       background: var(--bg-gradient);
-      background-attachment: fixed;
       min-height: 100vh;
       line-height: 1.6;
       overflow-x: hidden;
       transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    /* 播放影片或開彈窗時關閉底層多張卡片的 backdrop-filter 高斯模糊運算，釋放內顯 GPU 100% 效能給影片硬體解碼 */
+    body.modal-open .glass-container {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
     }
 
     /* Ambient particle canvas */
@@ -1061,8 +1071,8 @@
       position: fixed;
       inset: 0;
       z-index: 300;
-      background: rgba(18, 9, 24, 0.72);
-      backdrop-filter: blur(10px);
+      /* 使用純色劇院暗幕取代全螢幕 backdrop-filter: blur(10px)，避免播放 1080p60 影片時每幀重算全畫面模糊造成掉幀延遲 */
+      background: rgba(14, 7, 20, 0.88);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1125,6 +1135,8 @@
       display: block;
       object-fit: contain;
       background: #0c0610;
+      transform: translateZ(0);
+      will-change: transform;
     }
 
     .player-loading-overlay {
@@ -2221,30 +2233,59 @@
       $('#theme-toggle-btn').title = isLight ? '切換為深色紫金劇院模式' : '切換為淺色玫瑰金模式';
     }
 
+    let syncParticlesRunningState = () => {};
+
+    function setModalBodyState() {
+      const anyModalOpen =
+        $('#player-modal').classList.contains('open') ||
+        $('#admin-modal').classList.contains('open');
+      document.body.classList.toggle('modal-open', anyModalOpen);
+      syncParticlesRunningState();
+    }
+
     function initParticles() {
       const canvas = $('#particles-canvas');
       const ctx = canvas.getContext('2d');
       let w = (canvas.width = window.innerWidth);
       let h = (canvas.height = window.innerHeight);
-      const count = Math.min(48, Math.floor((w * h) / 26000));
+      const count = Math.min(28, Math.floor((w * h) / 42000));
       const pts = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.42,
-        vy: (Math.random() - 0.5) * 0.42,
-        r: Math.random() * 2 + 1.1
+        vx: (Math.random() - 0.5) * 0.36,
+        vy: (Math.random() - 0.5) * 0.36,
+        r: Math.random() * 1.8 + 1.0
       }));
+
+      let rafId = 0;
+      let lastDraw = 0;
 
       window.addEventListener('resize', () => {
         w = canvas.width = window.innerWidth;
         h = canvas.height = window.innerHeight;
       });
 
-      function tick() {
+      function shouldRun() {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+        if (document.hidden) return false;
+        if (document.body.classList.contains('modal-open')) return false;
+        return true;
+      }
+
+      function tick(now) {
+        if (!shouldRun()) {
+          rafId = 0;
+          return;
+        }
+        rafId = requestAnimationFrame(tick);
+        // 限制背景粒子於 30fps 更新，大幅降低待機 CPU / 內顯耗用
+        if (now - lastDraw < 33) return;
+        lastDraw = now;
+
         ctx.clearRect(0, 0, w, h);
         const isLight = document.body.classList.contains('light-mode');
-        const dotColor = isLight ? 'rgba(183, 110, 121, 0.45)' : 'rgba(255, 215, 0, 0.45)';
-        const linkColor = isLight ? 'rgba(169, 130, 136, 0.18)' : 'rgba(155, 89, 182, 0.24)';
+        const dotColor = isLight ? 'rgba(183, 110, 121, 0.42)' : 'rgba(255, 215, 0, 0.42)';
+        const linkColor = isLight ? 'rgba(169, 130, 136, 0.16)' : 'rgba(155, 89, 182, 0.22)';
 
         for (let i = 0; i < pts.length; i++) {
           const p = pts[i];
@@ -2263,21 +2304,29 @@
             const dx = p.x - q.x;
             const dy = p.y - q.y;
             const dist = Math.hypot(dx, dy);
-            if (dist < 130) {
+            if (dist < 120) {
               ctx.beginPath();
               ctx.moveTo(p.x, p.y);
               ctx.lineTo(q.x, q.y);
               ctx.strokeStyle = linkColor;
-              ctx.lineWidth = 1 - dist / 130;
+              ctx.lineWidth = 1 - dist / 120;
               ctx.stroke();
             }
           }
         }
-        requestAnimationFrame(tick);
       }
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        tick();
-      }
+
+      syncParticlesRunningState = () => {
+        if (shouldRun()) {
+          if (!rafId) rafId = requestAnimationFrame(tick);
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      };
+
+      document.addEventListener('visibilitychange', syncParticlesRunningState);
+      syncParticlesRunningState();
     }
 
     /* ============================================================
@@ -2557,7 +2606,7 @@
       const text = $('#connection-text');
       if (connected) {
         badge.className = 'status-badge live';
-        badge.textContent = state.proxyUrl ? '⚡ 雲端＋雙核防攔截串流 v2.3' : '☁️ 學校雲端已連線';
+        badge.textContent = state.proxyUrl ? '⚡ 雲端＋極速流暢串流 v2.4' : '☁️ 學校雲端已連線';
         const scopeHint = state.detectedMaxScope === 'domain'
           ? '（學校網域目前設定為校內帳號可看）'
           : (state.proxyUrl ? '（已啟用 Cloudflare 零 Cookie 高畫質串流＋同源 Blob 備援）' : '（支援公開連結與校內限定雙軌權限）');
@@ -3158,9 +3207,11 @@
       if (engine === 'proxy' && canUseProxy) {
         const isAudio = item.mediaType === 'audio';
         const ext = isAudio ? 'mp3' : 'mp4';
-        const proxySrc = `${state.proxyUrl.replace(/\/$/, '')}/stream/${encodeURIComponent(drvId)}.${ext}?cb=${Date.now()}`;
+        // 使用穩定版本參數取代每次隨機時間戳，讓瀏覽器記憶體緩衝區與 Cloudflare 邊緣節點能快取影音區段，拖拉進度與重播零延遲！
+        const verTag = encodeURIComponent(String(item.updatedAt || item.fileSizeMB || 'v24').slice(0, 19));
+        const proxySrc = `${state.proxyUrl.replace(/\/$/, '')}/stream/${encodeURIComponent(drvId)}.${ext}?v=${verTag}`;
         switchBtn.textContent = '☁️ 切換 Drive 內嵌';
-        msgEl.textContent = '⚡ Cloudflare 零 Cookie 分段串流 v2.3（若瀏覽器外掛干擾無法播放，將自動切換為「🛡️ 防攔截同源播放」或可手動點右側按鈕）。';
+        msgEl.textContent = '⚡ Cloudflare 極速流暢串流 v2.4（24MB 大區塊快取＋硬體解碼專注模式，拖拉進度條零延遲）。';
 
         if (isAudio) {
           stage.innerHTML = `
@@ -3504,6 +3555,7 @@
       $('#player-next-btn').disabled = index >= state.filteredItems.length - 1;
       updatePlayerBookmarkBtn();
       $('#player-modal').classList.add('open');
+      setModalBodyState();
 
       if (openReviewEditor) {
         setTimeout(() => {
@@ -3523,6 +3575,7 @@
       cleanupActiveBlobStream();
       $('#player-modal').classList.remove('open');
       $('#player-stage').innerHTML = ''; // Stop playback cleanly
+      setModalBodyState();
     }
 
     /* ============================================================
@@ -3530,6 +3583,7 @@
        ============================================================ */
     function openAdminModal(tab = 'upload') {
       $('#admin-modal').classList.add('open');
+      setModalBodyState();
       switchAdminTab(tab);
       updateAdminAuthUI();
       renderAdminItemsAndFolders();
@@ -3537,6 +3591,7 @@
 
     function closeAdminModal() {
       $('#admin-modal').classList.remove('open');
+      setModalBodyState();
     }
 
     function switchAdminTab(tabName) {
