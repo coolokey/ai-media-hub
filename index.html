@@ -646,16 +646,82 @@
       cursor: pointer;
     }
 
-    .card-thumb {
+    .card-thumb-bg {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: 50% 35%;
+      filter: blur(18px) brightness(0.62) saturate(1.15);
+      transform: scale(1.18);
+      pointer-events: none;
+      display: none;
+      z-index: 0;
+    }
+
+    .card-thumb {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 20%;
       display: block;
       transition: transform 0.45s ease;
     }
 
+    .card-stage.is-portrait .card-thumb-bg {
+      display: block;
+    }
+
+    .card-stage.is-portrait .card-thumb {
+      object-fit: contain;
+      object-position: 50% 50%;
+    }
+
     .media-card:hover .card-thumb {
-      transform: scale(1.05);
+      transform: scale(1.04);
+    }
+
+    .cover-crop-controls {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--color-chip-bg);
+      border: 1px solid var(--color-input-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cover-crop-mode-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .cover-crop-slider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px 14px;
+      align-items: center;
+    }
+
+    .cover-slider-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--color-text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .cover-slider-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--color-accent);
+      cursor: pointer;
     }
 
     /* Custom artwork fallback for Audio / missing thumbnail */
@@ -1733,10 +1799,11 @@
             </div>
 
             <div>
-              <div class="form-label" style="margin-bottom:6px;">🖼️ 修改自訂封面圖（三種方式任選，改完按下方儲存即同步雲端）</div>
+              <div class="form-label" style="margin-bottom:6px;">🖼️ 修改自訂封面圖（支援直式不切臉柔焦滿版 ＆ 手動抓臉取景）</div>
               <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
-                <div style="width:144px; aspect-ratio:16/9; border-radius:10px; overflow:hidden; border:1px solid var(--color-input-border); background:#160c1c; flex-shrink:0; display:grid; place-items:center;">
-                  <img id="review-cover-preview" src="" alt="封面預覽" style="width:100%; height:100%; object-fit:cover; display:none;" />
+                <div id="review-cover-frame" style="position:relative; width:192px; aspect-ratio:16/9; border-radius:10px; overflow:hidden; border:1px solid var(--color-input-border); background:#160c1c; flex-shrink:0; display:grid; place-items:center;">
+                  <img id="review-cover-bg" src="" alt="" aria-hidden="true" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:blur(14px) brightness(0.62); transform:scale(1.18); display:none;" />
+                  <img id="review-cover-preview" src="" alt="封面預覽" style="position:relative; z-index:1; width:100%; height:100%; object-fit:cover; object-position:50% 20%; display:none;" />
                   <span id="review-cover-empty" style="font-size:0.75rem; color:#aaa;">預設縮圖</span>
                 </div>
                 <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
@@ -1747,6 +1814,30 @@
                     <button type="button" class="pill-btn sm" id="reset-default-cover-btn">↺ 恢復預設縮圖</button>
                   </div>
                   <input type="text" id="review-cover-url-input" class="form-input" style="padding:0.45rem 0.75rem; font-size:0.84rem;" placeholder="或直接貼上外部圖片網址 / Google Drive 圖片分享連結..." />
+                  <div style="font-size:0.76rem; color:var(--color-text-muted);">💡 小技巧：先在上方把影片暫停在「臉部最清楚的一格」再按擷取，下方可立即微調構圖不切頭！</div>
+                </div>
+              </div>
+
+              <!-- 互動式取景與不切臉模式控制列（選圖或擷取影片畫面後自動顯示） -->
+              <div class="cover-crop-controls hidden" id="cover-crop-controls">
+                <div class="cover-crop-mode-row">
+                  <span style="font-size:0.78rem; font-weight:600; color:var(--color-text-secondary);">構圖模式：</span>
+                  <button type="button" class="pill-btn sm active" data-crop-mode="blurfit">✨ 完整顯示＋柔焦背景（不切臉）</button>
+                  <button type="button" class="pill-btn sm" data-crop-mode="cover">🧑 滿版裁切（自訂抓臉）</button>
+                </div>
+                <div class="cover-crop-slider-grid hidden" id="cover-crop-sliders">
+                  <div class="cover-slider-item">
+                    <div class="cover-slider-label"><span>↕ 上下焦點（往左抓頭頂／臉）</span><strong id="crop-pos-y-val">20%</strong></div>
+                    <input type="range" id="crop-pos-y" min="0" max="100" step="1" value="20" />
+                  </div>
+                  <div class="cover-slider-item">
+                    <div class="cover-slider-label"><span>↔ 左右焦點</span><strong id="crop-pos-x-val">50%</strong></div>
+                    <input type="range" id="crop-pos-x" min="0" max="100" step="1" value="50" />
+                  </div>
+                  <div class="cover-slider-item">
+                    <div class="cover-slider-label"><span>🔍 縮放倍率（放大拍臉）</span><strong id="crop-zoom-val">1.0×</strong></div>
+                    <input type="range" id="crop-zoom" min="1" max="2.2" step="0.05" value="1" />
+                  </div>
                 </div>
               </div>
             </div>
@@ -2208,6 +2299,7 @@
       activeBlobObjectUrl: '',
       deepLinkHandled: false,
       reviewDraft: { title: '', thumbnailUrl: '', progress: 80, hasProgress: false, todos: [], cleanDesc: '', editorOpen: false },
+      coverCrop: { canvas: null, mode: 'blurfit', posX: 50, posY: 20, zoom: 1 },
       selectedUploadFile: null
     };
 
@@ -2683,33 +2775,124 @@
       return '';
     }
 
-    function compressCanvasToSheetDataUrl(sourceEl, srcW, srcH) {
-      // 自動等比縮放至最大邊 <= 680px 並壓縮至 <= 42,000 字元，確保 100% 符合 Google 試算表單一儲存格 50,000 字元上限
-      let maxSide = 680;
-      const tryEncode = (limitSide, mime, quality) => {
-        const scale = Math.min(1, limitSide / Math.max(srcW || 1, srcH || 1));
-        const w = Math.max(1, Math.round(srcW * scale));
-        const h = Math.max(1, Math.round(srcH * scale));
+    function encode16x9CoverToSheetDataUrl(srcCanvas, opts = {}) {
+      // 輸出標準 16:9 封面圖（符合 Google 試算表單格 50,000 字元上限），支援「柔焦背景完整顯示（直式絕不切臉）」與「手動焦點/縮放滿版裁切」
+      const mode = opts.mode || 'blurfit';
+      const posX = Number.isFinite(Number(opts.posX)) ? Number(opts.posX) : 50;
+      const posY = Number.isFinite(Number(opts.posY)) ? Number(opts.posY) : 20;
+      const zoom = Math.max(1, Math.min(2.5, Number(opts.zoom) || 1));
+      const srcW = srcCanvas.width || 1;
+      const srcH = srcCanvas.height || 1;
+
+      const renderFrame = (outW, outH) => {
         const cvs = document.createElement('canvas');
-        cvs.width = w;
-        cvs.height = h;
+        cvs.width = outW;
+        cvs.height = outH;
         const ctx = cvs.getContext('2d');
-        ctx.drawImage(sourceEl, 0, 0, w, h);
-        return cvs.toDataURL(mime, quality);
+        ctx.fillStyle = '#180d1e';
+        ctx.fillRect(0, 0, outW, outH);
+
+        const targetAspect = outW / outH;
+        const srcAspect = srcW / srcH;
+
+        if (mode === 'blurfit') {
+          // 1. 先繪製模糊暗化的滿版延伸背景
+          ctx.save();
+          ctx.filter = 'blur(16px) brightness(0.62) saturate(1.15)';
+          let bgW, bgH;
+          if (srcAspect > targetAspect) {
+            bgH = outH * 1.18;
+            bgW = bgH * srcAspect;
+          } else {
+            bgW = outW * 1.18;
+            bgH = bgW / srcAspect;
+          }
+          ctx.drawImage(srcCanvas, (outW - bgW) / 2, (outH - bgH) / 2, bgW, bgH);
+          ctx.restore();
+
+          // 2. 前景完整置中顯示（100% 保留臉部與完整主體，絕不裁切！）
+          let fgW, fgH;
+          if (srcAspect > targetAspect) {
+            fgW = outW;
+            fgH = outW / srcAspect;
+          } else {
+            fgH = outH;
+            fgW = outH * srcAspect;
+          }
+          const dx = (outW - fgW) / 2;
+          const dy = (outH - fgH) / 2;
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.48)';
+          ctx.shadowBlur = 18;
+          ctx.drawImage(srcCanvas, dx, dy, fgW, fgH);
+          ctx.restore();
+        } else {
+          // 滿版裁切模式：依使用者指定的上下/左右焦點與縮放倍率精準框住臉型
+          let baseCropW, baseCropH;
+          if (srcAspect > targetAspect) {
+            baseCropH = srcH;
+            baseCropW = srcH * targetAspect;
+          } else {
+            baseCropW = srcW;
+            baseCropH = srcW / targetAspect;
+          }
+          const cropW = baseCropW / zoom;
+          const cropH = baseCropH / zoom;
+          const sx = Math.max(0, Math.min(srcW - cropW, (srcW - cropW) * (posX / 100)));
+          const sy = Math.max(0, Math.min(srcH - cropH, (srcH - cropH) * (posY / 100)));
+          ctx.drawImage(srcCanvas, sx, sy, cropW, cropH, 0, 0, outW, outH);
+        }
+        return cvs;
       };
 
       const attempts = [
-        [680, 'image/webp', 0.82],
-        [640, 'image/webp', 0.72],
-        [560, 'image/jpeg', 0.72],
-        [480, 'image/jpeg', 0.62],
-        [400, 'image/jpeg', 0.52]
+        [640, 360, 'image/webp', 0.82],
+        [608, 342, 'image/webp', 0.74],
+        [560, 315, 'image/webp', 0.68],
+        [512, 288, 'image/jpeg', 0.70],
+        [448, 252, 'image/jpeg', 0.60]
       ];
-      for (const [side, mime, q] of attempts) {
-        const url = tryEncode(side, mime, q);
+      for (const [w, h, mime, q] of attempts) {
+        const url = renderFrame(w, h).toDataURL(mime, q);
         if (url.length <= 42000) return url;
       }
-      return tryEncode(320, 'image/jpeg', 0.48);
+      return renderFrame(384, 216).toDataURL('image/jpeg', 0.52);
+    }
+
+    function snapshotToWorkCanvas(sourceEl, srcW, srcH) {
+      const maxDim = 960;
+      const scale = Math.min(1, maxDim / Math.max(srcW || 1, srcH || 1));
+      const cvs = document.createElement('canvas');
+      cvs.width = Math.max(1, Math.round(srcW * scale));
+      cvs.height = Math.max(1, Math.round(srcH * scale));
+      cvs.getContext('2d').drawImage(sourceEl, 0, 0, cvs.width, cvs.height);
+      return cvs;
+    }
+
+    function refreshCoverCropOutput() {
+      const cc = state.coverCrop;
+      if (!cc.canvas) return;
+      state.reviewDraft.thumbnailUrl = encode16x9CoverToSheetDataUrl(cc.canvas, cc);
+      $$('[data-crop-mode]').forEach((b) => b.classList.toggle('active', b.dataset.cropMode === cc.mode));
+      $('#cover-crop-sliders').classList.toggle('hidden', cc.mode !== 'cover');
+      $('#crop-pos-y').value = String(cc.posY);
+      $('#crop-pos-y-val').textContent = `${cc.posY}%`;
+      $('#crop-pos-x').value = String(cc.posX);
+      $('#crop-pos-x-val').textContent = `${cc.posX}%`;
+      $('#crop-zoom').value = String(cc.zoom);
+      $('#crop-zoom-val').textContent = `${Number(cc.zoom).toFixed(2).replace(/\.00$/, '.0')}×`;
+      updateReviewCoverPreviewUI();
+    }
+
+    function handleCardThumbOrientation(imgEl) {
+      const stage = imgEl.closest('.card-stage');
+      if (!stage) return;
+      const isPortrait = imgEl.naturalHeight > imgEl.naturalWidth * 1.05;
+      stage.classList.toggle('is-portrait', isPortrait);
+      const bg = stage.querySelector('.card-thumb-bg');
+      if (bg && isPortrait) {
+        bg.src = imgEl.currentSrc || imgEl.src;
+      }
     }
 
     function updateConnectionBanner(connected, errorMsg = '') {
@@ -2901,7 +3084,8 @@
 
         const safeThumb = getSafeThumbnailUrl(item);
         const stageVisual = safeThumb
-          ? `<img class="card-thumb" src="${escapeHtml(safeThumb)}" alt="${escapeHtml(item.title)}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
+          ? `<img class="card-thumb-bg" alt="" aria-hidden="true" />
+             <img class="card-thumb" src="${escapeHtml(safeThumb)}" alt="${escapeHtml(item.title)}" loading="lazy" onload="handleCardThumbOrientation(this)" onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
              <div class="stage-artwork hidden">${renderFallbackArt(item, isAudio)}</div>`
           : `<div class="stage-artwork">${renderFallbackArt(item, isAudio)}</div>`;
 
@@ -3439,6 +3623,9 @@
         cleanDesc: parsed.cleanDesc,
         editorOpen: openEditor
       };
+      state.coverCrop = { canvas: null, mode: 'blurfit', posX: 50, posY: 20, zoom: 1 };
+      const cropCtrls = $('#cover-crop-controls');
+      if (cropCtrls) cropCtrls.classList.add('hidden');
       renderPlayerReviewSection();
     }
 
@@ -3448,20 +3635,37 @@
       const draftThumb = state.reviewDraft.thumbnailUrl;
       const previewUrl = getSafeThumbnailUrl({ ...item, thumbnailUrl: draftThumb });
       const imgEl = $('#review-cover-preview');
+      const bgEl = $('#review-cover-bg');
       const emptyEl = $('#review-cover-empty');
       if (previewUrl) {
+        imgEl.onload = () => {
+          const isPortrait = imgEl.naturalHeight > imgEl.naturalWidth * 1.05;
+          if (isPortrait) {
+            imgEl.style.objectFit = 'contain';
+            imgEl.style.objectPosition = '50% 50%';
+            if (bgEl) {
+              bgEl.src = previewUrl;
+              bgEl.style.display = 'block';
+            }
+          } else {
+            imgEl.style.objectFit = 'cover';
+            imgEl.style.objectPosition = '50% 20%';
+            if (bgEl) bgEl.style.display = 'none';
+          }
+        };
         imgEl.src = previewUrl;
         imgEl.style.display = 'block';
         emptyEl.style.display = 'none';
       } else {
         imgEl.style.display = 'none';
+        if (bgEl) bgEl.style.display = 'none';
         emptyEl.style.display = 'block';
       }
       const urlInput = $('#review-cover-url-input');
       if (urlInput && document.activeElement !== urlInput) {
         urlInput.value = draftThumb.startsWith('data:image/') ? '' : draftThumb;
         urlInput.placeholder = draftThumb.startsWith('data:image/')
-          ? '✅ 已選用自訂圖片／擷取畫面（也可改貼外部圖片網址覆蓋）'
+          ? '✅ 已選用自訂構圖封面（也可上方微調不切臉／抓臉）'
           : '或直接貼上外部圖片網址 / Google Drive 圖片分享連結...';
       }
     }
@@ -4500,7 +4704,7 @@
       });
       $('#save-review-cloud-btn').addEventListener('click', () => persistCurrentReviewDraft(false));
 
-      // Custom Cover Modification Events (File Upload / Video Frame Capture / URL / Reset)
+      // Custom Cover Modification Events (File Upload / Video Frame Capture / Smart Crop / URL / Reset)
       $('#pick-cover-file-btn').addEventListener('click', () => $('#review-cover-file-input').click());
       $('#review-cover-file-input').addEventListener('change', (e) => {
         const file = e.target.files[0];
@@ -4509,10 +4713,20 @@
         const tmpUrl = URL.createObjectURL(file);
         img.onload = () => {
           try {
-            const dataUrl = compressCanvasToSheetDataUrl(img, img.naturalWidth, img.naturalHeight);
-            state.reviewDraft.thumbnailUrl = dataUrl;
-            updateReviewCoverPreviewUI();
-            showToast('🖼️ 已載入新封面圖預覽（請點下方「💾 儲存變更至雲端」正式套用）');
+            const work = snapshotToWorkCanvas(img, img.naturalWidth, img.naturalHeight);
+            const isPortrait = img.naturalHeight > img.naturalWidth * 1.05;
+            state.coverCrop = {
+              canvas: work,
+              mode: isPortrait ? 'blurfit' : 'cover',
+              posX: 50,
+              posY: 20,
+              zoom: 1
+            };
+            $('#cover-crop-controls').classList.remove('hidden');
+            refreshCoverCropOutput();
+            showToast(isPortrait
+              ? '✨ 偵測到直式圖片！已自動套用「完整顯示＋柔焦背景」絕不切臉（也可切到滿版微調抓臉）'
+              : '🖼️ 已載入新封面圖（可點下方微調焦點後再按「💾 儲存變更至雲端」）');
           } finally {
             URL.revokeObjectURL(tmpUrl);
           }
@@ -4533,18 +4747,49 @@
         }
         try {
           if (!v.paused) v.pause();
-          const dataUrl = compressCanvasToSheetDataUrl(v, v.videoWidth, v.videoHeight);
-          state.reviewDraft.thumbnailUrl = dataUrl;
-          updateReviewCoverPreviewUI();
-          showToast(`📸 已擷取 ${formatTimeSec(v.currentTime)} 畫面作為新封面（請按下方「💾 儲存變更至雲端」套用）`);
+          const work = snapshotToWorkCanvas(v, v.videoWidth, v.videoHeight);
+          const isPortrait = v.videoHeight > v.videoWidth * 1.05;
+          state.coverCrop = {
+            canvas: work,
+            mode: isPortrait ? 'blurfit' : 'cover',
+            posX: 50,
+            posY: 20,
+            zoom: 1
+          };
+          $('#cover-crop-controls').classList.remove('hidden');
+          refreshCoverCropOutput();
+          showToast(`📸 已擷取 ${formatTimeSec(v.currentTime)} 畫面！${isPortrait ? '已套用不切臉柔焦滿版，也可切「滿版裁切」拉焦點拍臉' : '記得按下方「💾 儲存變更至雲端」套用'}`);
         } catch (err) {
           showToast('❌ 擷取畫面失敗：' + err.message);
         }
       });
 
+      $$('[data-crop-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!state.coverCrop.canvas) return;
+          state.coverCrop.mode = btn.dataset.cropMode;
+          refreshCoverCropOutput();
+        });
+      });
+
+      $('#crop-pos-y').addEventListener('input', (e) => {
+        state.coverCrop.posY = Number(e.target.value);
+        refreshCoverCropOutput();
+      });
+      $('#crop-pos-x').addEventListener('input', (e) => {
+        state.coverCrop.posX = Number(e.target.value);
+        refreshCoverCropOutput();
+      });
+      $('#crop-zoom').addEventListener('input', (e) => {
+        state.coverCrop.zoom = Number(e.target.value);
+        refreshCoverCropOutput();
+      });
+
       $('#reset-default-cover-btn').addEventListener('click', () => {
         const item = state.filteredItems[state.activePlayerIndex];
         if (!item) return;
+        state.coverCrop.canvas = null;
+        $('#cover-crop-controls').classList.add('hidden');
         state.reviewDraft.thumbnailUrl = item.driveFileId
           ? `https://drive.google.com/thumbnail?id=${item.driveFileId}&sz=w1000`
           : '';
@@ -4554,6 +4799,8 @@
 
       $('#review-cover-url-input').addEventListener('input', (e) => {
         const val = e.target.value.trim();
+        state.coverCrop.canvas = null;
+        $('#cover-crop-controls').classList.add('hidden');
         state.reviewDraft.thumbnailUrl = val;
         updateReviewCoverPreviewUI();
       });
