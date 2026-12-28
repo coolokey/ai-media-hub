@@ -2,7 +2,8 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF5F5" id="meta-theme-color" />
   <title>大貿險家 AI影音基地｜自製影音與收藏分類館</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='32' fill='%23B76E79'/><polygon points='25,18 48,32 25,46' fill='%23fff'/></svg>" />
   <meta name="description" content="大貿險家 AI影音基地：串聯學校無限雲端空間，整合自製 AI MV、雙人饒舌對決、教學影片、原創配樂與收藏影音分類播放。" />
@@ -94,6 +95,12 @@
 
     html {
       scroll-behavior: smooth;
+      color-scheme: light;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html.dark-scheme {
+      color-scheme: dark;
     }
 
     body {
@@ -130,16 +137,28 @@
       font-family: "Poppins", "Noto Sans TC", sans-serif;
       font-weight: 700;
       letter-spacing: -0.01em;
+      text-wrap: balance;
+    }
+
+    .stat-num, .count-pill, .range-val-badge, .ts-jump-pill {
+      font-variant-numeric: tabular-nums;
     }
 
     a {
       color: inherit;
       text-decoration: none;
+      touch-action: manipulation;
     }
 
     button, input, select, textarea {
       font-family: inherit;
       color: inherit;
+      touch-action: manipulation;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
     }
 
     .container {
@@ -509,6 +528,7 @@
       min-width: 240px;
       max-height: 360px;
       overflow-y: auto;
+      overscroll-behavior: contain;
       padding: 10px;
       border-radius: var(--radius-lg);
       background: var(--color-glass-strong);
@@ -1160,6 +1180,7 @@
       width: min(100%, 940px);
       max-height: 92vh;
       overflow-y: auto;
+      overscroll-behavior: contain;
       background: var(--color-glass-strong);
       border: 1px solid var(--color-glass-highlight);
       border-radius: var(--radius-lg);
@@ -1651,6 +1672,9 @@
         gap: 8px;
         min-width: 0;
       }
+      .brand-link {
+        min-height: 44px;
+      }
       .brand-mark {
         width: 30px;
         height: 30px;
@@ -1668,25 +1692,22 @@
       #theme-toggle-btn {
         grid-column: 2;
         grid-row: 1;
-        width: 36px;
-        height: 36px;
-        font-size: 0.95rem;
+        width: 44px;
+        height: 44px;
+        font-size: 1rem;
       }
-      .main-nav-row2-item {
-        grid-row: 2;
-      }
-      /* Place the 3 nav pills into an even 3-column bar on row 2 */
       .main-nav-bar-wrap {
         grid-column: 1 / -1;
         grid-row: 2;
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 6px;
+        gap: 8px;
       }
       .main-nav-bar-wrap .pill-btn {
         width: 100%;
-        padding: 0.42rem 0.5rem;
-        font-size: 0.8rem;
+        min-height: 44px;
+        padding: 0.45rem 0.5rem;
+        font-size: 0.82rem;
         gap: 4px;
       }
 
@@ -1758,6 +1779,7 @@
       }
       .hero-actions .pill-btn {
         width: 100%;
+        min-height: 44px;
         font-size: 0.84rem;
         padding: 0.54rem 0.7rem;
       }
@@ -1793,6 +1815,7 @@
       }
       .status-strip > div:last-child .pill-btn {
         width: 100%;
+        min-height: 44px;
       }
 
       /* Catalog Controls */
@@ -1820,7 +1843,8 @@
       .quick-tabs::-webkit-scrollbar { display: none; }
       .quick-tabs .pill-btn {
         flex-shrink: 0;
-        padding: 0.42rem 0.85rem;
+        min-height: 42px;
+        padding: 0.44rem 0.9rem;
         font-size: 0.82rem;
       }
 
@@ -1837,16 +1861,18 @@
         width: 100%;
       }
       #search-input {
+        min-height: 44px;
         padding: 0.62rem 2.4rem 0.62rem 1rem;
-        font-size: 0.9rem;
+        font-size: 1rem;
       }
       .dropdown-wrapper {
         width: 100%;
       }
       #category-dropdown-btn {
         width: 100%;
-        padding: 0.56rem 0.7rem;
-        font-size: 0.82rem;
+        min-height: 44px;
+        padding: 0.56rem 0.75rem;
+        font-size: 0.84rem;
         justify-content: space-between;
         overflow: hidden;
       }
@@ -1865,22 +1891,32 @@
       .dropdown-menu.open {
         transform: translateY(0);
       }
+      .dropdown-item,
+      .dropdown-manage-btn {
+        min-height: 44px;
+      }
+      .bookmark-btn {
+        width: 40px;
+        height: 40px;
+      }
       .sort-select {
         width: 100%;
-        padding: 0.56rem 0.6rem;
-        font-size: 0.82rem;
+        min-height: 44px;
+        padding: 0.56rem 0.65rem;
+        font-size: 0.84rem;
       }
 
       .card-actions {
-        gap: 6px;
+        gap: 8px;
       }
       .card-actions .pill-btn {
         flex: 1 1 auto;
+        min-height: 42px;
         padding: 0.44rem 0.58rem;
         font-size: 0.8rem;
       }
 
-      /* Modals become clean mobile bottom sheets */
+      /* Modals become clean mobile bottom sheets with safe-area padding */
       .modal-backdrop {
         padding: 0;
         align-items: flex-end;
@@ -1889,7 +1925,7 @@
         width: 100%;
         max-height: 94dvh;
         border-radius: 22px 22px 0 0;
-        padding: 12px 14px 20px;
+        padding: 12px 14px calc(20px + env(safe-area-inset-bottom, 0px));
       }
       .modal-header {
         position: sticky;
@@ -1904,8 +1940,8 @@
         font-size: 1.06rem;
       }
       .modal-header .icon-only {
-        width: 36px;
-        height: 36px;
+        width: 44px;
+        height: 44px;
         flex-shrink: 0;
       }
 
@@ -2059,9 +2095,12 @@
       }
       .site-footer {
         width: calc(100% - 20px);
-        padding: 16px 14px;
+        padding: 16px 14px calc(18px + env(safe-area-inset-bottom, 0px));
         font-size: 0.8rem;
         line-height: 1.7;
+      }
+      .toast-stack {
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
       }
     }
 
@@ -2133,8 +2172,8 @@
           />
           <span class="hero-live-pill">AI MEDIA</span>
         </div>
-        <h1 class="hero-title">影音分類展示 × 學校雲端無限基地</h1>
-        <p class="hero-subtitle">
+        <h1 class="hero-title"><span style="display:inline-block">影音分類展示 ×</span> <span style="display:inline-block">學校雲端無限基地</span></h1>
+        <p class="hero-subtitle" style="text-wrap:balance;">
           集中典藏自製 AI MV、雙人饒舌對決、教學影音、原創配樂與精選收藏影片。<br />
           透過學校 Google 雲端空間自動分類同步，支援公開瀏覽、校內限定權限控管與站內劇院播放。
         </p>
@@ -2212,7 +2251,8 @@
               type="search"
               id="search-input"
               name="dmx_catalog_keyword_search"
-              placeholder="輸入片名、分類、標籤或筆記搜尋..."
+              aria-label="搜尋影音片名、分類、標籤或筆記"
+              placeholder="輸入片名、分類、標籤或筆記搜尋…"
               autocomplete="off"
               autocorrect="off"
               autocapitalize="off"
@@ -2302,7 +2342,7 @@
               <span style="font-size:0.84rem;">🔒 請輸入管理員密鑰以邊看邊新增待改進事項與儲存完成度：</span>
               <form autocomplete="off" onsubmit="return false;" style="display:flex; gap:6px; align-items:center; position:relative;">
                 <input type="text" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; left:-9999px;" />
-                <input type="password" id="player-inline-pin" autocomplete="current-password" class="form-input" placeholder="管理員密鑰" style="width:150px; padding:0.38rem 0.75rem;" />
+                <input type="password" id="player-inline-pin" autocomplete="current-password" aria-label="輸入管理員密鑰以解鎖審片" class="form-input" placeholder="管理員密鑰" style="width:150px; padding:0.38rem 0.75rem;" />
                 <button type="button" class="pill-btn sm accent-solid" id="player-inline-unlock-btn">解鎖審片</button>
               </form>
             </div>
@@ -2313,7 +2353,7 @@
             <div>
               <div class="form-label" style="margin-bottom:6px;">調整製作完成度（拉動滑桿或點選階段快捷鈕）</div>
               <div class="range-row">
-                <input type="range" id="player-progress-range" min="0" max="100" step="5" value="80" />
+                <input type="range" id="player-progress-range" aria-label="調整製作完成度百分比" min="0" max="100" step="5" value="80" />
                 <span class="range-val-badge" id="player-progress-val">80%</span>
               </div>
               <div class="stage-preset-row" style="margin-top:8px;">
@@ -2329,7 +2369,7 @@
               <div class="form-label" style="margin-bottom:6px;">新增待改進事項（可自動帶入目前播放秒數，之後點秒數即可跳轉！）</div>
               <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
                 <button type="button" class="pill-btn sm primary" id="insert-current-ts-btn">⏱ 帶入目前秒數</button>
-                <input type="text" id="new-review-todo-input" class="form-input" placeholder="例如：0:14 男主角嘴型微調、第 3 鏡手部重拍..." style="flex:1; min-width:210px;" />
+                <input type="text" id="new-review-todo-input" aria-label="輸入待改進事項內容" class="form-input" placeholder="例如：0:14 男主角嘴型微調、第 3 鏡手部重拍…" style="flex:1; min-width:210px;" />
                 <button type="button" class="pill-btn sm accent-solid" id="add-review-todo-btn">＋ 加入清單</button>
               </div>
               <div class="quick-tag-stickers">
@@ -2363,12 +2403,12 @@
                 </div>
                 <div style="flex:1; min-width:220px; display:flex; flex-direction:column; gap:8px;">
                   <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                    <input type="file" id="review-cover-file-input" accept="image/*" class="hidden" />
+                    <input type="file" id="review-cover-file-input" aria-label="選擇自訂封面圖片檔案" accept="image/*" class="hidden" />
                     <button type="button" class="pill-btn sm primary" id="pick-cover-file-btn">📂 從電腦選圖片</button>
                     <button type="button" class="pill-btn sm primary" id="capture-video-frame-btn">📸 擷取目前影片畫面當封面</button>
                     <button type="button" class="pill-btn sm" id="reset-default-cover-btn">↺ 恢復預設縮圖</button>
                   </div>
-                  <input type="text" id="review-cover-url-input" class="form-input" style="padding:0.45rem 0.75rem; font-size:0.84rem;" placeholder="或直接貼上外部圖片網址 / Google Drive 圖片分享連結..." />
+                  <input type="text" id="review-cover-url-input" aria-label="外部封面圖片網址" class="form-input" style="padding:0.45rem 0.75rem; font-size:0.84rem;" placeholder="或直接貼上外部圖片網址 / Google Drive 圖片分享連結…" />
                   <div style="font-size:0.76rem; color:var(--color-text-muted);">💡 小技巧：先在上方把影片暫停在「臉部最清楚的一格」再按擷取，下方可立即微調構圖不切頭！</div>
                 </div>
               </div>
@@ -2383,15 +2423,15 @@
                 <div class="cover-crop-slider-grid hidden" id="cover-crop-sliders">
                   <div class="cover-slider-item">
                     <div class="cover-slider-label"><span>↕ 上下焦點（往左抓頭頂／臉）</span><strong id="crop-pos-y-val">20%</strong></div>
-                    <input type="range" id="crop-pos-y" min="0" max="100" step="1" value="20" />
+                    <input type="range" id="crop-pos-y" aria-label="封面上下焦點位置" min="0" max="100" step="1" value="20" />
                   </div>
                   <div class="cover-slider-item">
                     <div class="cover-slider-label"><span>↔ 左右焦點</span><strong id="crop-pos-x-val">50%</strong></div>
-                    <input type="range" id="crop-pos-x" min="0" max="100" step="1" value="50" />
+                    <input type="range" id="crop-pos-x" aria-label="封面左右焦點位置" min="0" max="100" step="1" value="50" />
                   </div>
                   <div class="cover-slider-item">
                     <div class="cover-slider-label"><span>🔍 縮放倍率（放大拍臉）</span><strong id="crop-zoom-val">1.0×</strong></div>
-                    <input type="range" id="crop-zoom" min="1" max="2.2" step="0.05" value="1" />
+                    <input type="range" id="crop-zoom" aria-label="封面縮放倍率" min="1" max="2.2" step="0.05" value="1" />
                   </div>
                 </div>
               </div>
@@ -2454,7 +2494,7 @@
           <form id="admin-login-controls" autocomplete="off" onsubmit="return false;" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; position:relative;">
             <!-- 隔離 Chrome 密碼管理員自動填入帳號（避免誤填到前台搜尋框） -->
             <input type="text" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; left:-9999px;" />
-            <input type="password" id="admin-pin-input" name="admin_pin" autocomplete="current-password" class="form-input" placeholder="輸入管理員密鑰..." style="width:185px; padding:0.45rem 0.85rem;" />
+            <input type="password" id="admin-pin-input" name="admin_pin" autocomplete="current-password" aria-label="輸入後台管理員密鑰" class="form-input" placeholder="輸入管理員密鑰…" style="width:185px; padding:0.45rem 0.85rem;" />
             <button type="button" class="pill-btn sm accent-solid" id="admin-login-btn">解鎖後台</button>
             <button type="button" class="pill-btn sm" id="admin-demo-unlock-btn" title="在未連 GAS 前先體驗介面">預覽測試</button>
           </form>
@@ -2468,7 +2508,7 @@
           <div class="form-field full">
             <label class="form-label">選擇自製影音檔案（MP4 / WebM / MOV / MP3 / WAV / M4A）</label>
             <div class="dropzone" id="media-dropzone">
-              <input type="file" id="media-file-input" accept="video/*,audio/*" class="hidden" />
+              <input type="file" id="media-file-input" aria-label="選擇自製影音檔案" accept="video/*,audio/*" class="hidden" />
               <p style="font-weight:600; margin-bottom:4px;">📂 點此選擇或拖放自製影音檔案</p>
               <p style="font-size:0.82rem; color:var(--color-text-muted);" id="selected-file-info">
                 ≤ 35MB 可直接由網頁上傳至學校 Google Drive；超過 35MB 系統將引導直開分類資料夾高速上傳！
@@ -2656,7 +2696,7 @@
           <strong>➕ 新增分類（同步建立 Google Drive 子資料夾）</strong>
           <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
             <input type="text" id="new-cat-icon" class="form-input" value="🎬" style="width:62px; text-align:center;" autocomplete="off" data-lpignore="true" aria-label="分類圖示" />
-            <input type="text" id="new-cat-name" class="form-input" placeholder="輸入新分類名稱（例如：社團活動紀錄）" style="flex:1; min-width:180px;" autocomplete="off" data-lpignore="true" />
+            <input type="text" id="new-cat-name" aria-label="新分類名稱" class="form-input" placeholder="輸入新分類名稱（例如：社團活動紀錄）" style="flex:1; min-width:180px;" autocomplete="off" data-lpignore="true" />
             <button type="button" class="pill-btn sm accent-solid" id="create-cat-btn">建立分類</button>
           </div>
         </div>
@@ -2930,8 +2970,12 @@
     function applyTheme(mode) {
       const isLight = mode === 'light';
       document.body.classList.toggle('light-mode', isLight);
+      document.documentElement.classList.toggle('dark-scheme', !isLight);
+      const themeMeta = document.getElementById('meta-theme-color');
+      if (themeMeta) themeMeta.setAttribute('content', isLight ? '#FFF5F5' : '#301934');
       $('#theme-toggle-btn').textContent = isLight ? '🌙' : '☀️';
       $('#theme-toggle-btn').title = isLight ? '切換為深色紫金劇院模式' : '切換為淺色玫瑰金模式';
+      $('#theme-toggle-btn').setAttribute('aria-label', isLight ? '切換為深色紫金劇院模式' : '切換為淺色玫瑰金模式');
     }
 
     let syncParticlesRunningState = () => {};
@@ -4089,10 +4133,10 @@
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <button type="button" class="pill-btn sm admin-open-review" data-item-id="${escapeHtml(item.id)}">✏️ 封面/進度</button>
-            <select class="form-select admin-cat-select" data-item-id="${escapeHtml(item.id)}" style="width:auto; padding:0.35rem 0.65rem; font-size:0.8rem;" title="變更所屬分類">
+            <select class="form-select admin-cat-select" data-item-id="${escapeHtml(item.id)}" aria-label="變更 ${escapeHtml(item.title)} 所屬分類" style="width:auto; padding:0.35rem 0.65rem; font-size:0.8rem;" title="變更所屬分類">
               ${catOpts}
             </select>
-            <select class="form-select admin-scope-select" data-item-id="${escapeHtml(item.id)}" style="width:auto; padding:0.35rem 0.65rem; font-size:0.8rem;">
+            <select class="form-select admin-scope-select" data-item-id="${escapeHtml(item.id)}" aria-label="變更 ${escapeHtml(item.title)} 分享權限" style="width:auto; padding:0.35rem 0.65rem; font-size:0.8rem;">
               <option value="public" ${item.shareScope === 'public' ? 'selected' : ''}>🌐 公開</option>
               <option value="domain" ${item.shareScope === 'domain' ? 'selected' : ''}>🏫 校內限定</option>
               <option value="private" ${item.shareScope === 'private' ? 'selected' : ''}>🔒 私人</option>
