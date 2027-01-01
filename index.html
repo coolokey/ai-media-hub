@@ -1140,6 +1140,218 @@
       gap: 8px;
     }
 
+    /* ============================================================
+       Password Lock Gate & Privacy Blur
+       ============================================================ */
+    .stage-pill.lock {
+      background: rgba(183, 110, 121, 0.92);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #fff;
+    }
+
+    body:not(.light-mode) .stage-pill.lock {
+      background: rgba(255, 215, 0, 0.92);
+      color: #200f24;
+    }
+
+    .stage-pill.unlisted {
+      background: rgba(74, 59, 64, 0.9);
+      color: #fff;
+    }
+
+    .card-stage.is-locked .card-thumb,
+    .card-stage.is-locked .card-thumb-bg {
+      filter: blur(20px) brightness(0.5);
+      transform: scale(1.16);
+    }
+
+    .card-stage.is-locked .stage-overlay {
+      opacity: 1;
+      background: rgba(20, 10, 26, 0.38);
+      backdrop-filter: blur(2px);
+    }
+
+    .lock-shield-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 14px 20px;
+      border-radius: 18px;
+      background: rgba(24, 14, 30, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.38);
+      text-align: center;
+    }
+
+    .lock-shield-badge .lock-icon-lg {
+      font-size: 1.7rem;
+      line-height: 1;
+    }
+
+    .player-lock-gate {
+      width: 100%;
+      height: 100%;
+      min-height: 320px;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+      color: #fff;
+      background: radial-gradient(circle at top, rgba(183, 110, 121, 0.32), rgba(16, 8, 22, 0.96) 72%);
+    }
+
+    body:not(.light-mode) .player-lock-gate {
+      background: radial-gradient(circle at top, rgba(255, 215, 0, 0.2), rgba(16, 8, 22, 0.96) 72%);
+    }
+
+    .player-lock-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.85rem;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .player-lock-form {
+      width: min(100%, 380px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pw-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .pw-input-wrap input {
+      width: 100%;
+      padding-right: 46px;
+    }
+
+    .player-lock-form .pw-input-wrap input {
+      min-height: 46px;
+      font-size: 1rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      padding: 0.65rem 46px 0.65rem 1.1rem;
+      outline: none;
+    }
+
+    .player-lock-form .pw-input-wrap input::placeholder {
+      color: rgba(255, 255, 255, 0.66);
+    }
+
+    .player-lock-form .pw-input-wrap input:focus {
+      border-color: #FFD700;
+      box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.22);
+    }
+
+    .pw-peek-btn {
+      position: absolute;
+      right: 6px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      opacity: 0.78;
+    }
+
+    .pw-peek-btn:hover {
+      opacity: 1;
+    }
+
+    .player-lock-hint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.92);
+      max-width: 92%;
+    }
+
+    .player-lock-error {
+      color: #ffb3ba;
+      font-size: 0.84rem;
+      font-weight: 600;
+      min-height: 1.2em;
+    }
+
+    @keyframes lockShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+
+    .lock-shake {
+      animation: lockShake 0.34s ease;
+    }
+
+    .lock-settings-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--color-chip-bg);
+      border: 1px dashed var(--color-accent);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lock-settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .lock-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(148, 163, 184, 0.2);
+      color: var(--color-text-secondary);
+    }
+
+    .lock-status-pill.is-locked {
+      background: rgba(183, 110, 121, 0.2);
+      color: var(--color-accent);
+    }
+
+    body:not(.light-mode) .lock-status-pill.is-locked {
+      background: rgba(255, 215, 0, 0.2);
+      color: #FFD700;
+    }
+
     /* Empty state */
     .empty-state {
       grid-column: 1 / -1;
@@ -1950,6 +2162,27 @@
         border-radius: 12px;
         margin-bottom: 10px;
       }
+      .player-stage.is-lock-gate {
+        max-height: none;
+        aspect-ratio: auto;
+        height: auto;
+      }
+      .player-lock-gate {
+        height: auto;
+        min-height: 0;
+        padding: 20px 14px;
+        gap: 10px;
+      }
+      .player-lock-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 1.45rem;
+      }
+      .player-footer .pill-btn {
+        font-size: 0.78rem;
+        padding: 0.44rem 0.68rem;
+        min-height: 40px;
+      }
       .permission-alert {
         padding: 10px 12px;
         font-size: 0.8rem;
@@ -2015,15 +2248,18 @@
         gap: 8px;
       }
       .player-footer > div {
-        display: grid !important;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        display: flex !important;
+        flex-wrap: wrap;
         gap: 6px;
         width: 100%;
       }
+      .player-footer > div > .pill-btn {
+        flex: 1 1 auto;
+      }
       .player-footer .pill-btn {
-        width: 100%;
-        font-size: 0.76rem;
-        padding: 0.44rem 0.35rem;
+        font-size: 0.78rem;
+        padding: 0.44rem 0.68rem;
+        min-height: 40px;
       }
 
       /* Admin Modal mobile layout */
@@ -2442,6 +2678,37 @@
               <textarea id="player-clean-desc-input" class="form-textarea" style="min-height:60px; margin-top:4px;" placeholder="輸入這支作品的創作背景、使用工具或教學亮點..."></textarea>
             </div>
 
+            <!-- Password Protection Settings inside Review Editor -->
+            <div class="lock-settings-box" id="player-lock-settings-box">
+              <div class="lock-settings-head">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <strong style="font-size:0.9rem;">🔐 觀看密碼鎖（不公開／限定觀看）</strong>
+                  <span class="lock-status-pill" id="player-lock-status-pill">🔓 未設密碼</span>
+                </div>
+                <button type="button" class="pill-btn sm danger hidden" id="player-lock-clear-btn">🔓 移除密碼恢復公開</button>
+              </div>
+              <div class="form-grid">
+                <div>
+                  <label class="form-label" for="player-lock-pw-input">觀看密碼（至少 4 碼）</label>
+                  <div class="pw-input-wrap" style="margin-top:4px;">
+                    <input type="password" id="player-lock-pw-input" class="form-input" autocomplete="new-password" data-lpignore="true" placeholder="輸入新密碼（留空維持不變）" />
+                    <button type="button" class="pw-peek-btn" id="player-lock-pw-peek" aria-label="顯示或隱藏密碼" title="顯示或隱藏密碼">👁</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="form-label" for="player-lock-hint-input">密碼提示（選填，鎖定畫面可見）</label>
+                  <input type="text" id="player-lock-hint-input" class="form-input" style="margin-top:4px;" autocomplete="off" data-lpignore="true" placeholder="例如：班級代碼／請向老師索取" />
+                </div>
+              </div>
+              <label style="font-size:0.84rem; display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
+                <input type="checkbox" id="player-unlisted-check" style="width:17px; height:17px; accent-color:var(--color-accent);" />
+                <span>🙈 隱藏於公開清單（僅限持有 <code>?watch=</code> 專屬連結者開啟；管理員登入後仍可見）</span>
+              </label>
+              <div id="player-lock-scope-note" style="font-size:0.76rem; color:var(--color-text-muted);">
+                💡 密碼會以隨機鹽值 SHA-256 加密儲存，不會明文寫入試算表；搭配新版 <code>Code.gs</code> 更可於伺服器端隱藏真實影片網址與 Drive ID。若要讓校外對象輸密碼後順暢播放，影片權限請維持「公開」。
+              </div>
+            </div>
+
             <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
               <button type="button" class="pill-btn sm" id="cancel-review-editor-btn">收合編輯區</button>
               <button type="button" class="pill-btn sm accent-solid" id="save-review-cloud-btn">💾 儲存變更至雲端</button>
@@ -2455,6 +2722,7 @@
           <button type="button" class="pill-btn sm" id="player-prev-btn">⏮ 上一支</button>
           <button type="button" class="pill-btn sm" id="player-next-btn">下一支 ⏭</button>
           <button type="button" class="pill-btn sm" id="player-bookmark-btn">🔖 加入書籤</button>
+          <button type="button" class="pill-btn sm hidden" id="player-relock-btn" title="重新上鎖此影片">🔒 重新上鎖</button>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="pill-btn sm primary" id="player-copy-link-btn">🔗 複製單片分享網址</button>
@@ -2604,6 +2872,26 @@
             <input type="text" id="upload-duration" class="form-input" placeholder="例如：01:00 或 03:25" />
           </div>
 
+          <div class="form-field full lock-settings-box">
+            <div class="lock-settings-head">
+              <strong style="font-size:0.9rem;">🔐 設定觀看密碼（選填，不公開限定觀看）</strong>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="form-label" for="upload-lock-pw">觀看密碼（至少 4 碼，留空則不鎖定）</label>
+                <input type="password" id="upload-lock-pw" class="form-input" style="margin-top:4px;" autocomplete="new-password" data-lpignore="true" placeholder="留空表示免密碼即可觀看" />
+              </div>
+              <div>
+                <label class="form-label" for="upload-lock-hint">密碼提示（選填）</label>
+                <input type="text" id="upload-lock-hint" class="form-input" style="margin-top:4px;" autocomplete="off" data-lpignore="true" placeholder="例如：請向老師索取" />
+              </div>
+            </div>
+            <label style="font-size:0.84rem; display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
+              <input type="checkbox" id="upload-is-unlisted" style="width:17px; height:17px; accent-color:var(--color-accent);" />
+              <span>🙈 隱藏於公開清單（僅限持有專屬連結者開啟）</span>
+            </label>
+          </div>
+
           <div class="form-field full check-row">
             <label><input type="checkbox" id="upload-is-fav" /> ⭐ 同時加入「收藏影音」篩選</label>
             <label><input type="checkbox" id="upload-is-featured" /> ✨ 設為首頁精選置頂</label>
@@ -2660,6 +2948,26 @@
           <div class="form-field full">
             <label class="form-label" for="fav-desc">收藏筆記 / 推薦原因</label>
             <textarea id="fav-desc" class="form-textarea" placeholder="記下為什麼收藏這支影片、哪一段值得參考、或上課可搭配的單元..."></textarea>
+          </div>
+
+          <div class="form-field full lock-settings-box">
+            <div class="lock-settings-head">
+              <strong style="font-size:0.9rem;">🔐 設定觀看密碼（選填）</strong>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="form-label" for="fav-lock-pw">觀看密碼（至少 4 碼，留空則不鎖定）</label>
+                <input type="password" id="fav-lock-pw" class="form-input" style="margin-top:4px;" autocomplete="new-password" data-lpignore="true" placeholder="留空表示免密碼即可觀看" />
+              </div>
+              <div>
+                <label class="form-label" for="fav-lock-hint">密碼提示（選填）</label>
+                <input type="text" id="fav-lock-hint" class="form-input" style="margin-top:4px;" autocomplete="off" data-lpignore="true" placeholder="例如：班級代碼" />
+              </div>
+            </div>
+            <label style="font-size:0.84rem; display:inline-flex; align-items:center; gap:7px; cursor:pointer;">
+              <input type="checkbox" id="fav-is-unlisted" style="width:17px; height:17px; accent-color:var(--color-accent);" />
+              <span>🙈 隱藏於公開清單（僅限持有專屬連結者開啟）</span>
+            </label>
           </div>
 
           <div class="form-field full check-row">
@@ -2779,6 +3087,7 @@
       PROXY_URL: 'dmx_media_proxy_url',
       BOOKMARKS: 'dmx_media_bookmarks',
       CAT_PREFS: 'dmx_media_cat_prefs_v1',
+      UNLOCKED_MEDIA: 'dmx_unlocked_media_v1',
       DEMO_ITEMS: 'dmx_media_demo_items_v1',
       DEMO_CATS: 'dmx_media_demo_cats_v1'
     };
@@ -2915,7 +3224,12 @@
       activeBlobAbort: null,
       activeBlobObjectUrl: '',
       deepLinkHandled: false,
-      reviewDraft: { title: '', category: '', thumbnailUrl: '', progress: 80, hasProgress: false, todos: [], cleanDesc: '', editorOpen: false },
+      activeWatchItemId: '',
+      unlockedMediaIds: (() => {
+        try { return new Set(JSON.parse(sessionStorage.getItem(STORAGE_KEYS.UNLOCKED_MEDIA) || '[]')); }
+        catch (e) { return new Set(); }
+      })(),
+      reviewDraft: { title: '', category: '', thumbnailUrl: '', progress: 80, hasProgress: false, todos: [], cleanDesc: '', editorOpen: false, lockAction: 'keep', lockHint: '', isUnlisted: false, wasLocked: false, existingLockHash: '' },
       coverCrop: { canvas: null, mode: 'blurfit', posX: 50, posY: 20, zoom: 1 },
       catPrefs: (() => {
         try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.CAT_PREFS) || 'null') || {}; }
@@ -3133,7 +3447,7 @@
       const full = String(rawDesc || '');
       const idx = full.indexOf(DMX_META_MARKER);
       if (idx === -1) {
-        return { cleanDesc: full.trim(), progress: null, todos: [] };
+        return { cleanDesc: full.trim(), progress: null, todos: [], lockHash: '', lockHint: '', isUnlisted: false };
       }
 
       const cleanDesc = full.slice(0, idx).trim();
@@ -3143,6 +3457,20 @@
       if (progMatch) {
         progress = Math.max(0, Math.min(100, Number(progMatch[1])));
       }
+
+      let lockHash = '';
+      const lockMatch = metaBlock.match(/密碼保護[：:]\s*(sha256\$[a-f0-9]+\$[a-f0-9]+)/i);
+      if (lockMatch) {
+        lockHash = lockMatch[1].trim();
+      }
+
+      let lockHint = '';
+      const hintMatch = metaBlock.match(/密碼提示[：:]\s*(.+)/);
+      if (hintMatch) {
+        lockHint = hintMatch[1].trim();
+      }
+
+      const isUnlisted = /列表隱藏[：:]\s*(?:是|true|1|yes)/i.test(metaBlock);
 
       const todos = [];
       const lines = metaBlock.split(/\r?\n/);
@@ -3159,17 +3487,20 @@
         }
       }
 
-      return { cleanDesc, progress, todos };
+      return { cleanDesc, progress, todos, lockHash, lockHint, isUnlisted };
     }
 
-    function composeDescriptionWithMeta(cleanDesc, progress, todos) {
+    function composeDescriptionWithMeta(cleanDesc, progress, todos, lockOpts = null) {
       const base = String(cleanDesc || '').trim();
       const validTodos = (todos || [])
         .map((t) => ({ done: Boolean(t.done), text: String(t.text || '').trim() }))
         .filter((t) => t.text.length > 0);
       const hasProg = progress !== null && progress !== undefined && Number.isFinite(Number(progress));
+      const lockHash = lockOpts && lockOpts.lockHash ? String(lockOpts.lockHash).trim() : '';
+      const lockHint = lockOpts && lockOpts.lockHint ? String(lockOpts.lockHint).trim().replace(/\r?\n/g, ' ') : '';
+      const isUnlisted = Boolean(lockOpts && lockOpts.isUnlisted);
 
-      if (!hasProg && validTodos.length === 0) {
+      if (!hasProg && validTodos.length === 0 && !lockHash && !isUnlisted && !lockHint) {
         return base;
       }
 
@@ -3183,8 +3514,91 @@
           metaLines.push(`- [${t.done ? 'x' : ' '}] ${t.text}`);
         });
       }
+      if (lockHash) {
+        metaLines.push(`密碼保護：${lockHash}`);
+      }
+      if (lockHint) {
+        metaLines.push(`密碼提示：${lockHint}`);
+      }
+      if (isUnlisted) {
+        metaLines.push('列表隱藏：是');
+      }
 
       return base ? `${base}\n\n${metaLines.join('\n')}` : metaLines.join('\n');
+    }
+
+    /* ============================================================
+       Password Protection Helpers (Salted SHA-256 + Server Verify)
+       ============================================================ */
+    async function sha256Hex(text) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(text || '')));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      throw new Error('此瀏覽器環境不支援 SHA-256 加密，請改用 HTTPS 網址或新版瀏覽器');
+    }
+
+    function randomHex(byteLen = 8) {
+      const arr = new Uint8Array(byteLen);
+      if (window.crypto && window.crypto.getRandomValues) {
+        window.crypto.getRandomValues(arr);
+      } else {
+        for (let i = 0; i < byteLen; i++) arr[i] = Math.floor(Math.random() * 256);
+      }
+      return Array.from(arr).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function createSaltedPasswordHash(password) {
+      const salt = randomHex(8);
+      const digest = await sha256Hex(`${salt}:${password}`);
+      return `sha256$${salt}$${digest}`;
+    }
+
+    async function verifyPasswordAgainstHash(password, storedHash) {
+      const parts = String(storedHash || '').split('$');
+      if (parts.length !== 3 || parts[0].toLowerCase() !== 'sha256') return false;
+      const salt = parts[1];
+      const expected = parts[2].toLowerCase();
+      const actual = (await sha256Hex(`${salt}:${password}`)).toLowerCase();
+      if (actual.length !== expected.length) return false;
+      let diff = 0;
+      for (let i = 0; i < actual.length; i++) diff |= actual.charCodeAt(i) ^ expected.charCodeAt(i);
+      return diff === 0;
+    }
+
+    function getItemLockInfo(item) {
+      if (!item) return { isLocked: false, lockHash: '', lockHint: '', isUnlisted: false };
+      const parsed = parseProductionMeta(item.description);
+      const lockHash = String(item.lockHash || parsed.lockHash || '').trim();
+      const isLocked = Boolean(item.isLocked) || Boolean(lockHash);
+      const lockHint = String(item.lockHint !== undefined && item.lockHint !== '' ? item.lockHint : parsed.lockHint || '').trim();
+      const isUnlisted = Boolean(item.isUnlisted) || Boolean(parsed.isUnlisted);
+      return { isLocked, lockHash, lockHint, isUnlisted };
+    }
+
+    function isItemUnlocked(item) {
+      if (!item) return false;
+      const info = getItemLockInfo(item);
+      if (!info.isLocked) return true;
+      if (state.adminUnlocked && (item.driveFileId || item.url)) return true;
+      if (state.unlockedMediaIds.has(item.id) && (item.driveFileId || item.url || item.sourceType === 'demo')) return true;
+      return false;
+    }
+
+    function saveUnlockedMediaSet() {
+      try {
+        sessionStorage.setItem(STORAGE_KEYS.UNLOCKED_MEDIA, JSON.stringify([...state.unlockedMediaIds]));
+      } catch (e) {}
+    }
+
+    function markItemUnlocked(itemId) {
+      state.unlockedMediaIds.add(itemId);
+      saveUnlockedMediaSet();
+    }
+
+    function lockItemAgain(itemId) {
+      state.unlockedMediaIds.delete(itemId);
+      saveUnlockedMediaSet();
     }
 
     function parseMultilineTodos(rawText) {
@@ -3237,6 +3651,11 @@
 
     function getItemShareKey(item) {
       if (!item) return '';
+      const lockInfo = getItemLockInfo(item);
+      // 密碼保護或隱藏清單的影片，改用內部 item.id 作為分享鍵，避免在網址曝光 Google Drive 檔案 ID
+      if (lockInfo.isLocked || lockInfo.isUnlisted) {
+        return String(item.id || '').trim();
+      }
       return String(item.driveFileId || item.id || '').trim();
     }
 
@@ -3260,7 +3679,7 @@
       }
     }
 
-    function handleInitialWatchDeepLink() {
+    async function handleInitialWatchDeepLink() {
       if (state.deepLinkHandled) return;
       const params = new URLSearchParams(window.location.search);
       const watchKey = (params.get('watch') || '').trim();
@@ -3268,17 +3687,31 @@
         state.deepLinkHandled = true;
         return;
       }
-      const target = state.items.find((it) => it.driveFileId === watchKey || it.id === watchKey);
+      let target = state.items.find((it) => it.id === watchKey || (it.driveFileId && it.driveFileId === watchKey));
+      // 若為隱藏於公開清單的密碼影片（新版 Code.gs 不會出現在 action=list），向 action=watch 請求安全鎖定殼資料
+      if (!target && state.gasUrl) {
+        try {
+          const res = await fetch(`${state.gasUrl}${state.gasUrl.includes('?') ? '&' : '?'}action=watch&key=${encodeURIComponent(watchKey)}`);
+          const data = await res.json();
+          if (data && data.ok && data.item) {
+            target = { ...data.item, _ephemeralWatch: true };
+            state.items.push(target);
+          }
+        } catch (e) {
+          console.warn('watch lookup skipped:', e);
+        }
+      }
       state.deepLinkHandled = true;
       if (!target) {
         showToast('⚠️ 找不到此分享連結對應的影音，已顯示全部清單');
         return;
       }
+      state.activeWatchItemId = target.id;
       state.currentMode = 'all';
       state.currentCategory = 'ALL';
       syncModeTabUI();
       renderGrid();
-      const idx = state.filteredItems.findIndex((it) => it.id === target.id && it.driveFileId === target.driveFileId);
+      const idx = state.filteredItems.findIndex((it) => it.id === target.id);
       if (idx !== -1) {
         openPlayerModal(idx, false);
       }
@@ -3548,6 +3981,15 @@
       const q = state.searchQuery.trim().toLowerCase();
       return state.items
         .filter((item) => {
+          const lockInfo = getItemLockInfo(item);
+          // 僅限專屬連結觀看的隱藏影片：非管理員且非透過專屬 ?watch= 連結進入時，不顯示於公開列表
+          if (lockInfo.isUnlisted && !state.adminUnlocked && item.id !== state.activeWatchItemId) {
+            return false;
+          }
+          if (item._ephemeralWatch && !state.adminUnlocked && item.id !== state.activeWatchItemId) {
+            return false;
+          }
+
           const meta = parseProductionMeta(item.description);
           const pendingTodos = meta.todos.filter((t) => !t.done).length;
 
@@ -3569,7 +4011,11 @@
           }
 
           if (q) {
-            const hay = `${item.title} ${item.category} ${item.description} ${item.tags} ${item.fileName || ''}`.toLowerCase();
+            const hidePrivateHay = lockInfo.isLocked && !isItemUnlocked(item);
+            const hay = (hidePrivateHay
+              ? `${item.title} ${item.category} ${lockInfo.lockHint}`
+              : `${item.title} ${item.category} ${item.description} ${item.tags} ${item.fileName || ''}`
+            ).toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -3601,9 +4047,13 @@
     }
 
     function renderStats() {
-      const selfCount = state.items.filter((i) => i.sourceType !== 'youtube' && !i.category.includes('收藏')).length;
-      const favCount = state.items.filter((i) => i.isFavorite || i.category.includes('收藏')).length;
-      $('#stat-total').textContent = state.items.length;
+      const visibleItems = state.items.filter((i) => {
+        const lockInfo = getItemLockInfo(i);
+        return (!lockInfo.isUnlisted && !i._ephemeralWatch) || state.adminUnlocked;
+      });
+      const selfCount = visibleItems.filter((i) => i.sourceType !== 'youtube' && !i.category.includes('收藏')).length;
+      const favCount = visibleItems.filter((i) => i.isFavorite || i.category.includes('收藏')).length;
+      $('#stat-total').textContent = visibleItems.length;
       $('#stat-categories').textContent = state.categories.length;
       $('#stat-self').textContent = selfCount;
       $('#stat-favorites').textContent = favCount;
@@ -3945,8 +4395,11 @@
       grid.innerHTML = state.filteredItems.map((item, idx) => {
         const saved = state.bookmarks.has(item.id);
         const scope = scopeMeta(item.shareScope);
+        const lockInfo = getItemLockInfo(item);
+        const unlocked = isItemUnlocked(item);
+        const showLockedView = lockInfo.isLocked && !unlocked;
         const isAudio = item.mediaType === 'audio';
-        const tags = String(item.tags || '').split(/[,，]/).map((t) => t.trim()).filter(Boolean).slice(0, 4);
+        const tags = showLockedView ? [] : String(item.tags || '').split(/[,，]/).map((t) => t.trim()).filter(Boolean).slice(0, 4);
         const typeLabel = item.sourceType === 'youtube' ? '▶ YouTube' : (isAudio ? '🎵 音訊' : '🎬 影片');
         const rightMeta = item.duration || (item.fileSizeMB ? `${item.fileSizeMB} MB` : typeLabel);
 
@@ -3960,7 +4413,7 @@
         const prodMeta = parseProductionMeta(item.description);
         const stageMeta = getProgressStageMeta(prodMeta.progress);
         const pendingTodos = prodMeta.todos.filter((t) => !t.done);
-        const showProdBox = isSelfMadeItem(item) || stageMeta.hasValue || prodMeta.todos.length > 0;
+        const showProdBox = !showLockedView && (isSelfMadeItem(item) || stageMeta.hasValue || prodMeta.todos.length > 0);
 
         let prodHtml = '';
         if (showProdBox) {
@@ -3992,19 +4445,27 @@
           `;
         }
 
+        const cardDescText = showLockedView
+          ? `🔒 此影片受密碼保護，請點擊「輸入密碼觀看」後解鎖播放。${lockInfo.lockHint ? `（提示：${lockInfo.lockHint}）` : ''}`
+          : (prodMeta.cleanDesc || '點擊開啟劇院播放器觀看完整影音與創作日誌。');
+
         return `
           <article class="media-card glass-container">
-            <div class="card-stage" data-play-index="${idx}" role="button" tabindex="0" aria-label="播放 ${escapeHtml(item.title)}">
+            <div class="card-stage ${showLockedView ? 'is-locked' : ''}" data-play-index="${idx}" role="button" tabindex="0" aria-label="${showLockedView ? '輸入密碼解鎖 ' : '播放 '}${escapeHtml(item.title)}">
               ${stageVisual}
               <div class="stage-overlay">
-                <div class="play-ring" aria-hidden="true">${isAudio ? '♫' : '▶'}</div>
+                ${showLockedView
+                  ? `<div class="lock-shield-badge" aria-hidden="true"><span class="lock-icon-lg">🔒</span><span>密碼保護觀看</span></div>`
+                  : `<div class="play-ring" aria-hidden="true">${isAudio ? '♫' : '▶'}</div>`}
               </div>
               <div class="stage-top-left">
                 <span class="stage-pill">${escapeHtml(getCategoryDisplayMeta(item.category).displayName)}</span>
+                ${lockInfo.isUnlisted ? '<span class="stage-pill unlisted">🙈 僅限連結</span>' : ''}
                 ${item.isFavorite ? '<span class="stage-pill fav">⭐ 收藏</span>' : ''}
                 ${item.isFeatured ? '<span class="stage-pill fav">✨ 精選</span>' : ''}
               </div>
               <div class="stage-top-right">
+                ${lockInfo.isLocked ? `<span class="stage-pill lock">${unlocked ? '🔓 已解鎖' : '🔒 密碼'}</span>` : ''}
                 ${item.shareScope !== 'public' ? `<span class="stage-pill ${scope.cls}">${scope.label}</span>` : ''}
                 <button type="button" class="bookmark-btn ${saved ? 'saved' : ''}" data-bookmark-id="${escapeHtml(item.id)}" title="${saved ? '移出我的書籤' : '加入我的書籤'}" aria-label="書籤">
                   ${saved ? '♥' : '♡'}
@@ -4020,13 +4481,13 @@
 
             <div class="card-body">
               <h3 class="card-title">${escapeHtml(item.title)}</h3>
-              <p class="card-desc">${escapeHtml(prodMeta.cleanDesc || '點擊開啟劇院播放器觀看完整影音與創作日誌。')}</p>
+              <p class="card-desc">${escapeHtml(cardDescText)}</p>
               ${prodHtml}
               ${tags.length ? `<div class="card-tags">${tags.map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
               <div class="card-actions">
-                <button type="button" class="pill-btn sm primary" data-play-index="${idx}">▶ 立即播放</button>
+                <button type="button" class="pill-btn sm primary" data-play-index="${idx}">${showLockedView ? '🔑 輸入密碼觀看' : '▶ 立即播放'}</button>
                 <button type="button" class="pill-btn sm" data-share-index="${idx}" title="複製此支影片的專屬播放網址">🔗 分享</button>
-                <button type="button" class="pill-btn sm" data-review-index="${idx}" title="修改封面圖、標題、完成度與待改進事項">✏️ 封面/進度</button>
+                <button type="button" class="pill-btn sm" data-review-index="${idx}" title="修改封面圖、標題、密碼、完成度與待改進事項">✏️ ${showLockedView ? '管理/密碼' : '封面/進度'}</button>
               </div>
             </div>
           </article>
@@ -4119,20 +4580,21 @@
 
       listEl.innerHTML = state.items.map((item) => {
         const pm = parseProductionMeta(item.description);
+        const li = getItemLockInfo(item);
         const sm = getProgressStageMeta(pm.progress);
         const pendingCnt = pm.todos.filter((t) => !t.done).length;
         const catOpts = orderedCats.map((c) => `<option value="${escapeHtml(c.name)}" ${c.name === item.category ? 'selected' : ''}>${escapeHtml(c.icon)} ${escapeHtml(c.displayName)}</option>`).join('');
         return `
         <div class="admin-item-row">
           <div style="flex:1; min-width:200px;">
-            <div style="font-weight:600;">${item.isFavorite ? '⭐ ' : ''}${escapeHtml(item.title)}</div>
+            <div style="font-weight:600;">${li.isLocked ? '🔒 ' : ''}${li.isUnlisted ? '🙈 ' : ''}${item.isFavorite ? '⭐ ' : ''}${escapeHtml(item.title)}</div>
             <div style="font-size:0.78rem; color:var(--color-text-muted);">
-              ${escapeHtml(getCategoryDisplayMeta(item.category).displayName)} · ${sm.hasValue ? sm.label : '未標進度'}${pendingCnt ? ` · 待改進 ${pendingCnt} 項` : ''}
+              ${escapeHtml(getCategoryDisplayMeta(item.category).displayName)}${li.isLocked ? ' · 密碼觀看' : ''}${li.isUnlisted ? ' · 僅限連結' : ''} · ${sm.hasValue ? sm.label : '未標進度'}${pendingCnt ? ` · 待改進 ${pendingCnt} 項` : ''}
               ${item.fileSizeMB ? ` · ${item.fileSizeMB} MB` : ''}
             </div>
           </div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="pill-btn sm admin-open-review" data-item-id="${escapeHtml(item.id)}">✏️ 封面/進度</button>
+            <button type="button" class="pill-btn sm admin-open-review" data-item-id="${escapeHtml(item.id)}">✏️ 封面/密碼/進度</button>
             <select class="form-select admin-cat-select" data-item-id="${escapeHtml(item.id)}" aria-label="變更 ${escapeHtml(item.title)} 所屬分類" style="width:auto; padding:0.35rem 0.65rem; font-size:0.8rem;" title="變更所屬分類">
               ${catOpts}
             </select>
@@ -4491,6 +4953,7 @@
        ============================================================ */
     function initReviewDraftForItem(item, openEditor = false) {
       const parsed = parseProductionMeta(item.description);
+      const lockInfo = getItemLockInfo(item);
       state.reviewDraft = {
         title: String(item.title || ''),
         category: String(item.category || ''),
@@ -4499,8 +4962,24 @@
         progress: parsed.progress !== null ? parsed.progress : 80,
         todos: parsed.todos.map((t) => ({ ...t })),
         cleanDesc: parsed.cleanDesc,
-        editorOpen: openEditor
+        editorOpen: openEditor,
+        lockAction: 'keep',
+        lockHint: lockInfo.lockHint,
+        isUnlisted: lockInfo.isUnlisted,
+        wasLocked: lockInfo.isLocked,
+        existingLockHash: lockInfo.lockHash
       };
+      const pwInput = $('#player-lock-pw-input');
+      if (pwInput) {
+        pwInput.value = '';
+        pwInput.type = 'password';
+        pwInput.placeholder = lockInfo.isLocked ? '已設密碼（留空維持不變，輸入則更換）' : '輸入新密碼（至少 4 碼；留空不設）';
+      }
+      const hintInput = $('#player-lock-hint-input');
+      if (hintInput) hintInput.value = lockInfo.lockHint;
+      const unlistedChk = $('#player-unlisted-check');
+      if (unlistedChk) unlistedChk.checked = lockInfo.isUnlisted;
+
       state.coverCrop = { canvas: null, mode: 'blurfit', posX: 50, posY: 20, zoom: 1 };
       const cropCtrls = $('#cover-crop-controls');
       if (cropCtrls) cropCtrls.classList.add('hidden');
@@ -4552,22 +5031,26 @@
       const item = state.filteredItems[state.activePlayerIndex];
       if (!item) return;
       const draft = state.reviewDraft;
+      const lockInfo = getItemLockInfo(item);
+      const lockedForViewer = lockInfo.isLocked && !isItemUnlocked(item);
       const displayProg = draft.editorOpen ? draft.progress : (draft.hasProgress ? draft.progress : null);
       const sm = getProgressStageMeta(displayProg);
 
       const badgeEl = $('#player-prod-badge');
-      badgeEl.className = `prod-stage-badge ${sm.cls}`;
-      badgeEl.textContent = sm.label;
+      badgeEl.className = `prod-stage-badge ${lockedForViewer ? 'early' : sm.cls}`;
+      badgeEl.textContent = lockedForViewer ? '🔒 解鎖後顯示' : sm.label;
 
       const barWrap = $('#player-prod-bar-wrap');
       const barFill = $('#player-prod-bar-fill');
-      barWrap.classList.toggle('hidden', !sm.hasValue);
+      barWrap.classList.toggle('hidden', lockedForViewer || !sm.hasValue);
       barFill.style.width = `${sm.pct}%`;
       barFill.classList.toggle('done', sm.pct >= 100);
 
-      // Render public + interactive todo items
+      // Render public + interactive todo items (hide notes while locked!)
       const listEl = $('#player-todo-list');
-      if (draft.todos.length === 0) {
+      if (lockedForViewer && !draft.editorOpen) {
+        listEl.innerHTML = `<div style="font-size:0.84rem; color:var(--color-text-muted);">🔒 此影片受密碼保護，請於上方輸入密碼解鎖後再檢視簡介與製作紀錄。</div>`;
+      } else if (draft.todos.length === 0) {
         listEl.innerHTML = `<div style="font-size:0.84rem; color:var(--color-text-muted);">目前尚無待改進事項紀錄（點擊右上角「✏️ 審片標記 / 更新進度」即可邊看片邊記錄秒數與修片重點）。</div>`;
       } else {
         listEl.innerHTML = draft.todos.map((t, idx) => `
@@ -4643,6 +5126,7 @@
           if (document.activeElement !== $('#player-clean-desc-input')) {
             $('#player-clean-desc-input').value = draft.cleanDesc;
           }
+          updateLockEditorUI(item);
           updateReviewCoverPreviewUI();
         } else {
           unlockBox.classList.remove('hidden');
@@ -4654,12 +5138,41 @@
       }
     }
 
+    function updateLockEditorUI(item) {
+      const draft = state.reviewDraft;
+      const pill = $('#player-lock-status-pill');
+      const clearBtn = $('#player-lock-clear-btn');
+      const scopeNote = $('#player-lock-scope-note');
+      if (!pill || !clearBtn) return;
+      if (draft.lockAction === 'clear') {
+        pill.className = 'lock-status-pill';
+        pill.textContent = '⏳ 儲存後將移除密碼恢復公開';
+        clearBtn.classList.add('hidden');
+      } else if (draft.wasLocked) {
+        pill.className = 'lock-status-pill is-locked';
+        pill.textContent = `🔒 已設密碼保護${draft.isUnlisted ? ' · 🙈 隱藏於列表' : ''}`;
+        clearBtn.classList.remove('hidden');
+      } else {
+        pill.className = 'lock-status-pill';
+        pill.textContent = `🔓 未設密碼${draft.isUnlisted ? ' · 🙈 隱藏於列表' : ''}`;
+        clearBtn.classList.add('hidden');
+      }
+      if (scopeNote && item && item.sourceType === 'drive' && item.shareScope === 'domain') {
+        scopeNote.innerHTML = '⚠️ 提醒：此影片目前為「校內限定」，校外觀眾即使輸入正確密碼仍需學校帳號登入 Google Drive。若希望對方免登入憑密碼直接觀看，請在管理列表將權限改為「公開」，並搭配密碼鎖與新版 <code>Code.gs</code> 保護。';
+      }
+    }
+
     async function persistCurrentReviewDraft(silentToast = false) {
       const item = state.filteredItems[state.activePlayerIndex];
       if (!item) return;
       if (!requireAdminUnlocked()) return;
 
       const draft = state.reviewDraft;
+      let nextLockAction = draft.lockAction || 'keep';
+      let nextLockHash = draft.existingLockHash || '';
+      let nextLockHint = draft.lockHint || '';
+      let nextIsUnlisted = Boolean(draft.isUnlisted);
+
       if (draft.editorOpen) {
         // 若「新增待改進事項」輸入框裡還有打了一半忘記按「＋加入清單」的文字，儲存時自動一併收進清單！
         const pendingInput = $('#new-review-todo-input');
@@ -4674,12 +5187,45 @@
         if (catSelVal) draft.category = catSelVal;
         draft.cleanDesc = $('#player-clean-desc-input').value.trim();
         draft.hasProgress = true;
+
+        // 處理觀看密碼設定（新密碼 / 維持原密碼 / 移除密碼）
+        const pwRaw = ($('#player-lock-pw-input')?.value || '').trim();
+        nextLockHint = ($('#player-lock-hint-input')?.value || '').trim();
+        nextIsUnlisted = Boolean($('#player-unlisted-check')?.checked);
+        draft.lockHint = nextLockHint;
+        draft.isUnlisted = nextIsUnlisted;
+
+        if (pwRaw) {
+          if (pwRaw.length < 4) {
+            showToast('⚠️ 觀看密碼長度至少需 4 碼');
+            $('#player-lock-pw-input')?.focus();
+            return;
+          }
+          try {
+            nextLockHash = await createSaltedPasswordHash(pwRaw);
+            nextLockAction = 'set';
+          } catch (err) {
+            showToast('❌ ' + err.message);
+            return;
+          }
+        } else if (nextLockAction === 'clear') {
+          nextLockHash = '';
+          nextLockHint = '';
+        } else {
+          nextLockAction = 'keep';
+        }
       }
 
+      const willBeLocked = nextLockAction === 'set' || (nextLockAction === 'keep' && draft.wasLocked);
       const newFullDesc = composeDescriptionWithMeta(
         draft.cleanDesc,
         draft.hasProgress ? draft.progress : null,
-        draft.todos
+        draft.todos,
+        {
+          lockHash: nextLockAction === 'clear' ? '' : nextLockHash,
+          lockHint: nextLockAction === 'clear' ? '' : nextLockHint,
+          isUnlisted: nextIsUnlisted
+        }
       );
 
       const saveBtn = $('#save-review-cloud-btn');
@@ -4690,17 +5236,20 @@
 
       try {
         if (state.adminDemoMode || !state.gasUrl) {
-          const target = state.items.find((i) => i.id === item.id);
-          if (target) {
+          const patchDemo = (target) => {
+            if (!target) return;
             target.title = draft.title || target.title;
             target.category = draft.category || target.category;
             target.thumbnailUrl = draft.thumbnailUrl;
             target.description = newFullDesc;
-          }
-          item.title = draft.title || item.title;
-          item.category = draft.category || item.category;
-          item.thumbnailUrl = draft.thumbnailUrl;
-          item.description = newFullDesc;
+            target.isLocked = willBeLocked;
+            target.lockHash = nextLockAction === 'clear' ? '' : nextLockHash;
+            target.lockHint = nextLockAction === 'clear' ? '' : nextLockHint;
+            target.isUnlisted = nextIsUnlisted;
+          };
+          patchDemo(state.items.find((i) => i.id === item.id));
+          patchDemo(item);
+          if (nextLockAction === 'set') lockItemAgain(item.id);
           persistDemoData();
         } else {
           const res = await gasPost({
@@ -4710,11 +5259,21 @@
             title: draft.title || item.title,
             category: draft.category || item.category,
             thumbnailUrl: draft.thumbnailUrl,
-            description: newFullDesc
+            description: newFullDesc,
+            lockAction: nextLockAction,
+            lockPasswordHash: nextLockAction === 'set' ? nextLockHash : undefined,
+            lockHint: nextLockAction === 'clear' ? '' : nextLockHint,
+            isUnlisted: nextIsUnlisted
           });
           state.categories = res.catalog.categories;
           state.items = deduplicateItems(res.catalog.items);
+          if (nextLockAction === 'set') lockItemAgain(item.id);
         }
+
+        if ($('#player-lock-pw-input')) $('#player-lock-pw-input').value = '';
+        draft.wasLocked = willBeLocked;
+        draft.existingLockHash = nextLockAction === 'clear' ? '' : nextLockHash;
+        draft.lockAction = 'keep';
 
         if (!silentToast) {
           draft.editorOpen = false;
@@ -4725,8 +5284,16 @@
         renderAll();
         const newIdx = state.filteredItems.findIndex((i) => i.id === prevId);
         if (newIdx !== -1) state.activePlayerIndex = newIdx;
+        const freshItem = state.filteredItems[state.activePlayerIndex];
+        if (freshItem) updatePlayerBadges(freshItem);
         renderPlayerReviewSection();
-        showToast(silentToast ? '✅ 已更新待改進勾選狀態並同步雲端' : '💾 已儲存封面、標題、完成度與待改進至學校雲端！');
+        showToast(
+          silentToast
+            ? '✅ 已更新待改進勾選狀態並同步雲端'
+            : (nextLockAction === 'set'
+              ? '🔐 已設定觀看密碼並儲存至學校雲端！'
+              : (nextLockAction === 'clear' ? '🔓 已移除觀看密碼恢復公開！' : '💾 已儲存封面、標題、完成度與待改進至學校雲端！'))
+        );
       } catch (err) {
         showToast('❌ 儲存失敗：' + err.message);
       } finally {
@@ -4737,30 +5304,32 @@
       }
     }
 
-    function openPlayerModal(index, openReviewEditor = false) {
-      const item = state.filteredItems[index];
-      if (!item) return;
-      state.activePlayerIndex = index;
-
-      const parsedMeta = parseProductionMeta(item.description);
-      $('#player-modal-title').textContent = item.title;
-      $('#player-desc').textContent = parsedMeta.cleanDesc || '尚無補充簡介。';
-
+    function updatePlayerBadges(item) {
       const scope = scopeMeta(item.shareScope);
+      const lockInfo = getItemLockInfo(item);
+      const unlocked = isItemUnlocked(item);
       $('#player-badges').innerHTML = `
         <span class="stage-pill">${escapeHtml(item.category)}</span>
+        ${lockInfo.isLocked ? `<span class="stage-pill lock">${unlocked ? '🔓 密碼已解鎖' : '🔒 密碼保護'}</span>` : ''}
+        ${lockInfo.isUnlisted ? '<span class="stage-pill unlisted">🙈 僅限專屬連結</span>' : ''}
         <span class="stage-pill ${scope.cls}">${scope.label}</span>
         ${item.isFavorite ? '<span class="stage-pill fav">⭐ 收藏影音</span>' : ''}
       `;
+      const relockBtn = $('#player-relock-btn');
+      if (relockBtn) {
+        relockBtn.classList.toggle('hidden', !(lockInfo.isLocked && state.unlockedMediaIds.has(item.id)));
+      }
+    }
 
-      const tags = String(item.tags || '').split(/[,，]/).map((t) => t.trim()).filter(Boolean);
-      $('#player-tags').innerHTML = tags.map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join('');
-
-      initReviewDraftForItem(item, openReviewEditor);
-
+    function mountMediaPlayer(item) {
       const stage = $('#player-stage');
+      stage.classList.remove('is-lock-gate');
       const alertBox = $('#player-permission-alert');
       alertBox.classList.add('hidden');
+      const parsedMeta = parseProductionMeta(item.description);
+      $('#player-desc').textContent = parsedMeta.cleanDesc || '尚無補充簡介。';
+      const tags = String(item.tags || '').split(/[,，]/).map((t) => t.trim()).filter(Boolean);
+      $('#player-tags').innerHTML = tags.map((t) => `<span class="tag-chip">#${escapeHtml(t)}</span>`).join('');
 
       const ytId = item.sourceType === 'youtube' ? extractYouTubeId(item.url) : '';
       const drvId = item.driveFileId || extractDriveId(item.url);
@@ -4800,6 +5369,129 @@
       } else {
         extLink.classList.add('hidden');
       }
+      updatePlayerBadges(item);
+      renderPlayerReviewSection();
+    }
+
+    function renderPasswordGate(item, lockInfo) {
+      cleanupActiveBlobStream();
+      const stage = $('#player-stage');
+      stage.classList.add('is-lock-gate');
+      $('#player-permission-alert').classList.add('hidden');
+      $('#player-external-link').classList.add('hidden');
+      $('#player-desc').textContent = '🔒 此影片為不公開／限定觀看內容，請輸入正確密碼後解鎖播放。';
+      $('#player-tags').innerHTML = '';
+
+      stage.innerHTML = `
+        <div class="player-lock-gate">
+          <div class="player-lock-icon" aria-hidden="true">🔒</div>
+          <div>
+            <h4 style="font-size:1.18rem; margin-bottom:4px;">需要密碼才能觀看</h4>
+            <p style="font-size:0.86rem; color:rgba(255,255,255,0.78); max-width:420px;">《${escapeHtml(item.title)}》</p>
+          </div>
+          ${lockInfo.lockHint ? `<div class="player-lock-hint-pill">💡 提示：${escapeHtml(lockInfo.lockHint)}</div>` : ''}
+          <form class="player-lock-form" id="player-unlock-form" autocomplete="off">
+            <input type="text" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" style="position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; left:-9999px;" />
+            <div class="pw-input-wrap">
+              <input type="password" id="gate-password-input" autocomplete="off" data-lpignore="true" aria-label="輸入觀看密碼" placeholder="請輸入觀看密碼…" />
+              <button type="button" class="pw-peek-btn" id="gate-password-peek" aria-label="顯示或隱藏密碼" title="顯示或隱藏密碼">👁</button>
+            </div>
+            <div class="player-lock-error" id="gate-password-error" role="alert"></div>
+            <button type="submit" class="pill-btn accent-solid" id="gate-unlock-submit" style="min-height:46px; width:100%;">🔓 解鎖觀看</button>
+          </form>
+        </div>
+      `;
+
+      const form = $('#player-unlock-form');
+      const pwInput = $('#gate-password-input');
+      const peekBtn = $('#gate-password-peek');
+      const errEl = $('#gate-password-error');
+      const submitBtn = $('#gate-unlock-submit');
+
+      peekBtn.addEventListener('click', () => {
+        const show = pwInput.type === 'password';
+        pwInput.type = show ? 'text' : 'password';
+        peekBtn.textContent = show ? '🙈' : '👁';
+        pwInput.focus();
+      });
+
+      const triggerShake = (msg) => {
+        errEl.textContent = msg;
+        form.classList.remove('lock-shake');
+        void form.offsetWidth;
+        form.classList.add('lock-shake');
+        pwInput.select();
+      };
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pw = pwInput.value.trim();
+        if (!pw) {
+          triggerShake('請先輸入密碼');
+          return;
+        }
+        submitBtn.disabled = true;
+        submitBtn.textContent = '驗證中…';
+        errEl.textContent = '';
+
+        try {
+          let verified = false;
+          // 1. 若有本機/舊版 GAS 帶下來的 SHA-256 雜湊，直接於前端驗證
+          if (lockInfo.lockHash) {
+            verified = await verifyPasswordAgainstHash(pw, lockInfo.lockHash);
+          } else if (state.gasUrl && !state.adminDemoMode) {
+            // 2. 新版 Code.gs 伺服器端安全驗證：只有密碼正確才回傳真實 driveFileId / url
+            const res = await fetch(state.gasUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({ action: 'unlockMedia', id: item.id, password: pw })
+            });
+            const data = await res.json();
+            if (data && data.ok && data.item) {
+              const unlockedPayload = data.item;
+              Object.assign(item, unlockedPayload, { isLocked: true });
+              const mainTarget = state.items.find((x) => x.id === item.id);
+              if (mainTarget) Object.assign(mainTarget, unlockedPayload, { isLocked: true });
+              verified = true;
+            }
+          }
+
+          if (!verified) {
+            triggerShake('密碼錯誤，請再試一次');
+            return;
+          }
+
+          markItemUnlocked(item.id);
+          initReviewDraftForItem(item, false);
+          renderGrid();
+          mountMediaPlayer(item);
+          showToast('🔓 解鎖成功，開始播放！');
+        } catch (err) {
+          triggerShake('驗證失敗：' + (err.message || err));
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '🔓 解鎖觀看';
+        }
+      });
+
+      setTimeout(() => pwInput.focus(), 140);
+    }
+
+    function openPlayerModal(index, openReviewEditor = false) {
+      const item = state.filteredItems[index];
+      if (!item) return;
+      state.activePlayerIndex = index;
+
+      $('#player-modal-title').textContent = item.title;
+      updatePlayerBadges(item);
+      initReviewDraftForItem(item, openReviewEditor);
+
+      const lockInfo = getItemLockInfo(item);
+      if (lockInfo.isLocked && !isItemUnlocked(item)) {
+        renderPasswordGate(item, lockInfo);
+      } else {
+        mountMediaPlayer(item);
+      }
 
       $('#player-prev-btn').disabled = index <= 0;
       $('#player-next-btn').disabled = index >= state.filteredItems.length - 1;
@@ -4807,7 +5499,7 @@
       $('#player-modal').classList.add('open');
       setModalBodyState();
 
-      // 同步更新網址列為此單一影片的 ?watch=... 專屬分享連結，直接複製瀏覽器網址列也能分享此片！
+      // 同步更新網址列為此單一影片的 ?watch=... 專屬分享連結（鎖定影片僅使用 item.id，不曝光 Drive ID！）
       try {
         const shareKey = getItemShareKey(item);
         if (shareKey) {
@@ -4836,6 +5528,10 @@
       $('#player-modal').classList.remove('open');
       $('#player-stage').innerHTML = ''; // Stop playback cleanly
       setModalBodyState();
+      if (state.activeWatchItemId) {
+        state.activeWatchItemId = '';
+        renderGrid();
+      }
       try {
         const cleanUrl = new URL(window.location.href);
         if (cleanUrl.searchParams.has('watch')) {
@@ -4991,7 +5687,20 @@
       const enableProgress = $('#upload-enable-progress').checked;
       const uploadProgress = enableProgress ? Number($('#upload-progress-range').value) : null;
       const uploadTodos = parseMultilineTodos($('#upload-todos').value);
-      const description = composeDescriptionWithMeta(rawCleanDesc, uploadProgress, uploadTodos);
+      const uploadLockPw = ($('#upload-lock-pw')?.value || '').trim();
+      const uploadLockHint = ($('#upload-lock-hint')?.value || '').trim();
+      const uploadIsUnlisted = Boolean($('#upload-is-unlisted')?.checked);
+      if (uploadLockPw && uploadLockPw.length < 4) {
+        showToast('⚠️ 觀看密碼長度至少需 4 碼');
+        $('#upload-lock-pw')?.focus();
+        return;
+      }
+      const uploadLockHash = uploadLockPw ? await createSaltedPasswordHash(uploadLockPw) : '';
+      const description = composeDescriptionWithMeta(rawCleanDesc, uploadProgress, uploadTodos, {
+        lockHash: uploadLockHash,
+        lockHint: uploadLockHint,
+        isUnlisted: uploadIsUnlisted
+      });
       const tags = $('#upload-tags').value.trim();
       const duration = $('#upload-duration').value.trim();
       const isFavorite = $('#upload-is-fav').checked;
@@ -5087,7 +5796,21 @@
       const category = $('#fav-category').value || '收藏影音';
       const tags = $('#fav-tags').value.trim() || '精選收藏';
       const shareScope = $('#fav-scope').value;
-      const description = $('#fav-desc').value.trim();
+      const rawFavDesc = $('#fav-desc').value.trim();
+      const favLockPw = ($('#fav-lock-pw')?.value || '').trim();
+      const favLockHint = ($('#fav-lock-hint')?.value || '').trim();
+      const favIsUnlisted = Boolean($('#fav-is-unlisted')?.checked);
+      if (favLockPw && favLockPw.length < 4) {
+        showToast('⚠️ 觀看密碼長度至少需 4 碼');
+        $('#fav-lock-pw')?.focus();
+        return;
+      }
+      const favLockHash = favLockPw ? await createSaltedPasswordHash(favLockPw) : '';
+      const description = composeDescriptionWithMeta(rawFavDesc, null, [], {
+        lockHash: favLockHash,
+        lockHint: favLockHint,
+        isUnlisted: favIsUnlisted
+      });
       const isFeatured = $('#fav-is-featured').checked;
 
       const btn = $('#fav-submit-btn');
@@ -5507,7 +6230,12 @@
           state.adminUnlocked = true;
           state.adminDemoMode = true;
           updateAdminAuthUI();
-          renderPlayerReviewSection();
+          renderAll();
+          const curItem = state.filteredItems[state.activePlayerIndex];
+          if (curItem) {
+            updatePlayerBadges(curItem);
+            renderPlayerReviewSection();
+          }
           showToast('🧪 已開啟本機審片預覽模式');
           return;
         }
@@ -5515,15 +6243,29 @@
         btn.disabled = true;
         btn.textContent = '驗證中...';
         try {
-          await gasPost({ action: 'verifyPin', adminPin: pin });
+          const prevId = state.filteredItems[state.activePlayerIndex]?.id;
+          const res = await gasPost({ action: 'verifyPin', adminPin: pin });
           state.adminUnlocked = true;
           state.adminDemoMode = false;
           state.adminPin = pin;
           sessionStorage.setItem('dmx_admin_pin', pin);
+          if (res.catalog) {
+            state.categories = res.catalog.categories || state.categories;
+            state.items = deduplicateItems(res.catalog.items || state.items);
+          }
           $('#player-inline-pin').value = '';
           updateAdminAuthUI();
-          renderPlayerReviewSection();
-          showToast('🔓 已解鎖邊看邊審片模式！');
+          renderAll();
+          const nextIdx = prevId ? state.filteredItems.findIndex((i) => i.id === prevId) : state.activePlayerIndex;
+          if (nextIdx !== -1) {
+            state.activePlayerIndex = nextIdx;
+            const curItem = state.filteredItems[nextIdx];
+            if (curItem) {
+              initReviewDraftForItem(curItem, true);
+              mountMediaPlayer(curItem);
+            }
+          }
+          showToast('🔓 已解鎖邊看邊審片模式（含密碼／隱藏影片管理）！');
         } catch (err) {
           showToast('❌ 密鑰錯誤：' + err.message);
         } finally {
@@ -5738,6 +6480,7 @@
         state.adminUnlocked = true;
         state.adminDemoMode = true;
         updateAdminAuthUI();
+        renderAll();
         showToast('🧪 已開啟本機後台體驗模式');
       });
       $('#admin-logout-btn').addEventListener('click', () => {
@@ -5746,7 +6489,36 @@
         state.adminPin = '';
         sessionStorage.removeItem('dmx_admin_pin');
         updateAdminAuthUI();
+        renderAll();
         showToast('🔒 已鎖定管理後台');
+      });
+      $('#player-relock-btn').addEventListener('click', () => {
+        const item = state.filteredItems[state.activePlayerIndex];
+        if (!item) return;
+        lockItemAgain(item.id);
+        renderGrid();
+        updatePlayerBadges(item);
+        renderPasswordGate(item, getItemLockInfo(item));
+        renderPlayerReviewSection();
+        showToast('🔒 已重新上鎖此影片');
+      });
+      $('#player-lock-pw-peek').addEventListener('click', () => {
+        const inp = $('#player-lock-pw-input');
+        const show = inp.type === 'password';
+        inp.type = show ? 'text' : 'password';
+        $('#player-lock-pw-peek').textContent = show ? '🙈' : '👁';
+      });
+      $('#player-lock-clear-btn').addEventListener('click', () => {
+        state.reviewDraft.lockAction = 'clear';
+        state.reviewDraft.lockHint = '';
+        $('#player-lock-pw-input').value = '';
+        $('#player-lock-hint-input').value = '';
+        updateLockEditorUI(state.filteredItems[state.activePlayerIndex]);
+        showToast('💡 已標記移除密碼，點擊「儲存變更至雲端」即生效！');
+      });
+      $('#player-unlisted-check').addEventListener('change', (e) => {
+        state.reviewDraft.isUnlisted = e.target.checked;
+        updateLockEditorUI(state.filteredItems[state.activePlayerIndex]);
       });
 
       // Dropzone & Upload Form
