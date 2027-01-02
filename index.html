@@ -2709,9 +2709,12 @@
               </div>
             </div>
 
-            <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="pill-btn sm" id="cancel-review-editor-btn">收合編輯區</button>
-              <button type="button" class="pill-btn sm accent-solid" id="save-review-cloud-btn">💾 儲存變更至雲端</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="pill-btn sm danger" id="player-delete-item-btn">🗑 刪除此影片</button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="pill-btn sm" id="cancel-review-editor-btn">收合編輯區</button>
+                <button type="button" class="pill-btn sm accent-solid" id="save-review-cloud-btn">💾 儲存變更至雲端</button>
+              </div>
             </div>
           </div>
         </div>
@@ -2781,6 +2784,7 @@
               <p style="font-size:0.82rem; color:var(--color-text-muted);" id="selected-file-info">
                 ≤ 35MB 可直接由網頁上傳至學校 Google Drive；超過 35MB 系統將引導直開分類資料夾高速上傳！
               </p>
+              <button type="button" class="pill-btn sm danger hidden" id="clear-selected-file-btn" style="margin-top:8px;">✕ 清除重選檔案</button>
             </div>
           </div>
 
@@ -3066,6 +3070,28 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== Delete Confirm Modal ==================== -->
+  <div class="modal-backdrop" id="delete-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="delete-confirm-title" style="z-index:420;">
+    <div class="modal-dialog" style="width:min(100%, 460px); padding:22px;">
+      <div class="modal-header" style="margin-bottom:12px;">
+        <h3 class="modal-title" id="delete-confirm-title">🗑 確認刪除影音</h3>
+        <button type="button" class="pill-btn icon-only" id="close-delete-modal-btn" aria-label="取消並關閉">✕</button>
+      </div>
+      <p id="delete-confirm-desc" style="font-size:0.92rem; line-height:1.6; color:var(--color-text-secondary); margin-bottom:14px;"></p>
+      <label id="delete-trash-drive-row" class="info-box hidden" style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; margin-bottom:16px;">
+        <input type="checkbox" id="delete-trash-drive-chk" checked style="width:18px; height:18px; margin-top:2px; accent-color:#ef4444; flex-shrink:0;" />
+        <span style="font-size:0.84rem; line-height:1.5;">
+          <strong>同時將 Google Drive 原檔移至垃圾桶</strong><br />
+          <span style="color:var(--color-text-muted);">（推薦：避免下次點「掃描同步」又跑回來；檔案可在雲端垃圾桶 30 天內還原）</span>
+        </span>
+      </label>
+      <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="pill-btn sm" id="delete-cancel-btn">取消</button>
+        <button type="button" class="pill-btn sm danger" id="delete-confirm-btn" style="background:#dc2626; color:#fff; border-color:#dc2626;">🗑 確定刪除</button>
       </div>
     </div>
   </div>
@@ -4606,7 +4632,7 @@
             <button type="button" class="pill-btn sm admin-fav-toggle" data-item-id="${escapeHtml(item.id)}" title="切換收藏標記">
               ${item.isFavorite ? '⭐ 已收藏' : '☆ 設收藏'}
             </button>
-            <button type="button" class="pill-btn sm danger admin-delete-btn" data-item-id="${escapeHtml(item.id)}">🗑 移除</button>
+            <button type="button" class="pill-btn sm danger admin-delete-btn" data-item-id="${escapeHtml(item.id)}">🗑 刪除</button>
           </div>
         </div>
       `;
@@ -5657,6 +5683,7 @@
       state.selectedUploadFile = file;
       const sizeMB = Number((file.size / (1024 * 1024)).toFixed(2));
       $('#selected-file-info').textContent = `已選擇：${file.name}（${sizeMB} MB）`;
+      $('#clear-selected-file-btn')?.classList.remove('hidden');
 
       const titleInput = $('#upload-title');
       if (!titleInput.value.trim()) {
@@ -5778,6 +5805,7 @@
         $('#upload-progress-controls').classList.remove('hidden');
         state.selectedUploadFile = null;
         $('#selected-file-info').textContent = '≤ 35MB 可直接由網頁上傳至學校 Google Drive；超過 35MB 系統將引導直開分類資料夾高速上傳！';
+        $('#clear-selected-file-btn')?.classList.add('hidden');
         $('#large-file-guide').classList.add('hidden');
       } catch (err) {
         showToast('❌ 上傳失敗：' + err.message);
@@ -5960,28 +5988,73 @@
       }
     }
 
-    async function handleAdminDelete(id) {
+    let pendingDeleteId = '';
+
+    function closeDeleteConfirmModal() {
+      pendingDeleteId = '';
+      $('#delete-confirm-modal')?.classList.remove('open');
+      setModalBodyState();
+    }
+
+    function handleAdminDelete(id) {
       if (!requireAdminUnlocked()) return;
       const item = state.items.find((i) => i.id === id);
       if (!item) return;
-      const ok = confirm(`確定要從影音基地移除「${item.title}」嗎？\n（預設僅移除清單紀錄，Google Drive 原檔仍會保留）`);
-      if (!ok) return;
+
+      pendingDeleteId = id;
+      $('#delete-confirm-desc').innerHTML = `確定要刪除「<strong>${escapeHtml(item.title)}</strong>」嗎？`;
+      const isDriveFile = item.sourceType === 'drive' && Boolean(item.driveFileId);
+      const trashRow = $('#delete-trash-drive-row');
+      const trashChk = $('#delete-trash-drive-chk');
+      if (trashRow && trashChk) {
+        trashRow.classList.toggle('hidden', !isDriveFile);
+        trashRow.style.display = isDriveFile ? 'flex' : 'none';
+        trashChk.checked = isDriveFile;
+      }
+      $('#delete-confirm-modal').classList.add('open');
+      setModalBodyState();
+    }
+
+    async function executeConfirmedDelete() {
+      const id = pendingDeleteId;
+      if (!id) return;
+      const item = state.items.find((i) => i.id === id);
+      if (!item) {
+        closeDeleteConfirmModal();
+        return;
+      }
+      const isDriveFile = item.sourceType === 'drive' && Boolean(item.driveFileId);
+      const alsoTrashDriveFile = isDriveFile && Boolean($('#delete-trash-drive-chk')?.checked);
+      const confirmBtn = $('#delete-confirm-btn');
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = '⏳ 刪除中…';
 
       try {
         if (state.adminDemoMode || !state.gasUrl) {
           state.items = state.items.filter((i) => i.id !== id);
+          lockItemAgain(id);
           persistDemoData();
-          renderAll();
-          showToast('🗑 已從預覽清單移除');
+          showToast('🗑 已從預覽清單刪除');
         } else {
-          const res = await gasPost({ action: 'deleteItem', adminPin: state.adminPin, id, alsoTrashDriveFile: false });
+          const res = await gasPost({ action: 'deleteItem', adminPin: state.adminPin, id, alsoTrashDriveFile });
           state.categories = res.catalog.categories;
-          state.items = res.catalog.items;
-          renderAll();
-          showToast('🗑 已從清單移除');
+          state.items = deduplicateItems(res.catalog.items);
+          lockItemAgain(id);
+          showToast(alsoTrashDriveFile
+            ? '🗑 已刪除清單並將 Google Drive 原檔移至垃圾桶！'
+            : '🗑 已從清單刪除（Google Drive 原檔仍保留）');
         }
+        const activeOpenItem = state.filteredItems[state.activePlayerIndex];
+        closeDeleteConfirmModal();
+        if (activeOpenItem && activeOpenItem.id === id && $('#player-modal').classList.contains('open')) {
+          closePlayerModal();
+        }
+        renderAll();
       } catch (err) {
-        showToast('❌ 移除失敗：' + err.message);
+        showToast('❌ 刪除失敗：' + err.message);
+      } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = '🗑 確定刪除';
       }
     }
 
@@ -6222,6 +6295,25 @@
       $('#cancel-review-editor-btn').addEventListener('click', () => {
         state.reviewDraft.editorOpen = false;
         renderPlayerReviewSection();
+      });
+      $('#player-delete-item-btn').addEventListener('click', () => {
+        const item = state.filteredItems[state.activePlayerIndex];
+        if (item) handleAdminDelete(item.id);
+      });
+      $('#close-delete-modal-btn').addEventListener('click', closeDeleteConfirmModal);
+      $('#delete-cancel-btn').addEventListener('click', closeDeleteConfirmModal);
+      $('#delete-confirm-btn').addEventListener('click', executeConfirmedDelete);
+      $('#delete-confirm-modal').addEventListener('click', (e) => {
+        if (e.target === $('#delete-confirm-modal')) closeDeleteConfirmModal();
+      });
+      $('#clear-selected-file-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.selectedUploadFile = null;
+        $('#media-file-input').value = '';
+        $('#selected-file-info').textContent = '≤ 35MB 可直接由網頁上傳至學校 Google Drive；超過 35MB 系統將引導直開分類資料夾高速上傳！';
+        $('#clear-selected-file-btn').classList.add('hidden');
+        $('#large-file-guide').classList.add('hidden');
+        showToast('已清除所選檔案，可重新選擇');
       });
       $('#player-inline-unlock-btn').addEventListener('click', async () => {
         const pin = $('#player-inline-pin').value.trim();
@@ -6572,6 +6664,10 @@
       // Escape key closes modals
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          if ($('#delete-confirm-modal')?.classList.contains('open')) {
+            closeDeleteConfirmModal();
+            return;
+          }
           closePlayerModal();
           closeAdminModal();
         }
